@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLSI Quest — Rajeev Kumar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0f;--bg2:#0b1118;--bg3:#0f1820;--bg4:#141f2a;--bg5:#1a2535;
+  --border:#1c2d3e;--border2:#243547;--border3:#2d4560;
+  --accent:#00d4ff;--accent2:#0099bb;--accent3:#006680;
+  --green:#00ff88;--green2:#00cc6a;--green3:#008844;
+  --amber:#ffaa00;--amber2:#cc8800;
+  --red:#ff3355;--red2:#cc2244;
+  --purple:#a855f7;--purple2:#7c3aed;
+  --pink:#f472b6;
+  --text:#c8d8e8;--text2:#7a96b0;--text3:#3d5570;--text4:#243040;
+  --mono:'Share Tech Mono',monospace;
+  --head:'Orbitron',sans-serif;
+  --body:'Rajdhani',sans-serif;
+  --glow-blue:0 0 20px rgba(0,212,255,.25);
+  --glow-green:0 0 20px rgba(0,255,136,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;overflow-x:hidden;line-height:1.5}
+
+/* ── CANVAS BG ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+
+/* ── GRID OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(0,212,255,.025) 59px,rgba(0,212,255,.025) 60px),
+             repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(0,212,255,.025) 59px,rgba(0,212,255,.025) 60px)}
+
+.scanline{position:fixed;top:-2px;left:0;right:0;height:2px;background:rgba(0,212,255,.12);z-index:2;pointer-events:none;animation:scanAnim 10s linear infinite}
+@keyframes scanAnim{0%{top:-2px}100%{top:100vh}}
+
+/* ── NAV ── */
+#nav{position:sticky;top:0;z-index:100;background:rgba(6,10,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border2);padding:0 24px}
+.nav-inner{display:flex;align-items:center;gap:0;max-width:1400px;margin:0 auto;height:52px}
+.nav-logo{font-family:var(--head);font-size:15px;font-weight:900;color:#fff;letter-spacing:.08em;margin-right:32px;white-space:nowrap}
+.nav-logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav-tab{font-family:var(--mono);font-size:11px;color:var(--text3);padding:6px 14px;border-radius:3px;cursor:pointer;white-space:nowrap;transition:all .2s;border:none;background:transparent;letter-spacing:.06em}
+.nav-tab:hover{color:var(--accent);background:rgba(0,212,255,.06)}
+.nav-tab.active{color:var(--accent);background:rgba(0,212,255,.1);border:1px solid var(--accent3)}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto;padding-left:16px}
+.streak-pill{display:flex;align-items:center;gap:6px;background:rgba(255,170,0,.1);border:1px solid var(--amber2);border-radius:99px;padding:4px 12px;font-family:var(--mono);font-size:11px;color:var(--amber)}
+.xp-pill{display:flex;align-items:center;gap:6px;background:rgba(0,212,255,.08);border:1px solid var(--accent3);border-radius:99px;padding:4px 12px;font-family:var(--mono);font-size:11px;color:var(--accent)}
+.checkin-btn{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.1em;padding:6px 14px;background:var(--amber);color:#000;border:none;border-radius:3px;cursor:pointer;transition:opacity .15s}
+.checkin-btn:hover{opacity:.85}
+
+/* ── PAGES ── */
+.page{display:none;position:relative;z-index:3;max-width:1400px;margin:0 auto;padding:24px 20px 80px}
+.page.active{display:block}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:48px 20px 40px;position:relative}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;color:var(--accent2);letter-spacing:.2em;margin-bottom:16px;animation:fadeUp .6s ease both}
+.hero-title{font-family:var(--head);font-size:clamp(32px,6vw,64px);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1;margin-bottom:8px;animation:fadeUp .6s .1s ease both}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-family:var(--mono);font-size:12px;color:var(--text3);letter-spacing:.08em;margin-bottom:32px;animation:fadeUp .6s .2s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.rank-display{display:inline-flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:14px 24px;margin-bottom:32px;animation:fadeUp .6s .3s ease both}
+.rank-ico{font-size:28px}
+.rank-info{text-align:left}
+.rank-title{font-family:var(--head);font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.rank-sub2{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:3px}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px;animation:fadeUp .6s .4s ease both}
+.stat-card{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:16px;position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border3)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.stat-card.s-blue::after{background:var(--accent)}
+.stat-card.s-green::after{background:var(--green)}
+.stat-card.s-amber::after{background:var(--amber)}
+.stat-card.s-purple::after{background:var(--purple)}
+.stat-card.s-red::after{background:var(--red)}
+.stat-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.12em;margin-bottom:8px}
+.stat-val{font-family:var(--head);font-size:26px;font-weight:700;line-height:1}
+.stat-val.c-blue{color:var(--accent)}
+.stat-val.c-green{color:var(--green)}
+.stat-val.c-amber{color:var(--amber)}
+.stat-val.c-purple{color:var(--purple)}
+.stat-val.c-red{color:var(--red)}
+.stat-hint{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:6px}
+
+/* ── XP BAR ── */
+.xp-bar-wrap{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:18px 22px;margin-bottom:16px}
+.xp-bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.xp-bar-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em}
+.xp-bar-count{font-family:var(--head);font-size:20px;font-weight:700;color:var(--accent)}
+.xp-track{background:var(--bg);border:1px solid var(--border);border-radius:4px;height:12px;overflow:hidden;margin-bottom:8px}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1);position:relative}
+.xp-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:#fff;opacity:.6;animation:blinkPulse 1.5s ease-in-out infinite}
+@keyframes blinkPulse{0%,100%{opacity:.2}50%{opacity:.8}}
+.xp-milestones{display:flex;justify-content:space-between}
+.xp-mile{font-family:var(--mono);font-size:9px;color:var(--text4)}
+.phase-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.phase-bar-item{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px 10px}
+.phase-bar-label{font-family:var(--mono);font-size:9px;letter-spacing:.08em;margin-bottom:4px}
+.phase-bar-track{background:var(--bg3);border-radius:2px;height:4px;overflow:hidden}
+.phase-bar-fill{height:100%;border-radius:2px;transition:width .8s}
+.phase-bar-pct{font-family:var(--mono);font-size:9px;margin-top:3px}
+
+/* ── PANELS ── */
+.panel{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.panel-title{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--text2)}
+.panel-body{padding:16px 18px}
+.panel-body.no-pad{padding:0}
+
+/* ── HEATMAP ── */
+.heatmap-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;padding:14px 16px}
+.hm-cell{height:40px;border-radius:5px;cursor:pointer;border:1px solid var(--border);position:relative;transition:transform .15s,border-color .15s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+.hm-cell:hover{transform:scale(1.1);border-color:var(--accent);z-index:5}
+.hm-cell .hm-wk{font-family:var(--mono);font-size:8px;color:var(--text3)}
+.hm-cell .hm-pct{font-family:var(--mono);font-size:9px;font-weight:700}
+.hm-cell.h0{background:var(--bg)}
+.hm-cell.h1{background:rgba(0,212,255,.15)}
+.hm-cell.h2{background:rgba(0,212,255,.4)}
+.hm-cell.h3{background:rgba(0,212,255,.7)}
+.hm-cell.h-done{background:var(--green2);border-color:var(--green3)}
+.hm-cell.h-done .hm-wk{color:rgba(0,0,0,.6)}
+.hm-cell.h-done .hm-pct{color:rgba(0,0,0,.7)}
+.hm-cell.h3 .hm-wk,.hm-cell.h3 .hm-pct{color:rgba(0,0,0,.6)}
+.hm-legend{display:flex;gap:12px;align-items:center;padding:0 16px 12px;flex-wrap:wrap}
+.hm-leg{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:var(--text3)}
+.hm-dot{width:12px;height:12px;border-radius:3px;border:1px solid var(--border)}
+
+/* ── SKILL TREE ── */
+.skill-phases{display:flex;flex-direction:column;gap:12px;padding:4px}
+.skill-phase-row{display:flex;gap:8px;align-items:center}
+.skill-phase-label{font-family:var(--mono);font-size:9px;color:var(--text3);width:16px;flex-shrink:0;letter-spacing:.05em}
+.skill-nodes-row{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.skill-node{background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:8px 6px;text-align:center;min-width:72px;flex:1;cursor:default;transition:all .25s;position:relative}
+.skill-node.unlocked{border-color:var(--green2);background:rgba(0,255,136,.07);cursor:pointer}
+.skill-node.unlocked:hover{background:rgba(0,255,136,.14);box-shadow:var(--glow-green)}
+.skill-node.current{border-color:var(--accent);background:rgba(0,212,255,.07);animation:borderPulse 2.5s ease-in-out infinite;cursor:pointer}
+@keyframes borderPulse{0%,100%{border-color:var(--accent3)}50%{border-color:var(--accent)}}
+.skill-node.locked{opacity:.35}
+.skill-ico{font-size:18px;margin-bottom:4px}
+.skill-nm{font-family:var(--mono);font-size:9px;line-height:1.2}
+.skill-node.unlocked .skill-nm{color:var(--green)}
+.skill-node.current .skill-nm{color:var(--accent)}
+.skill-node.locked .skill-nm{color:var(--text4)}
+.skill-wkbadge{font-family:var(--mono);font-size:8px;color:var(--text3);margin-top:3px}
+.skill-xpbadge{font-family:var(--mono);font-size:8px;color:var(--text3);margin-top:1px}
+.skill-node.unlocked .skill-wkbadge,.skill-node.unlocked .skill-xpbadge{color:var(--green2)}
+.skill-node.current .skill-wkbadge,.skill-node.current .skill-xpbadge{color:var(--accent2)}
+
+/* ── CHECKLIST TAB ── */
+.week-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+.week-tab{font-family:var(--mono);font-size:10px;color:var(--text3);padding:5px 10px;border:1px solid var(--border);border-radius:3px;cursor:pointer;transition:all .2s;background:var(--bg)}
+.week-tab:hover{border-color:var(--border3);color:var(--text2)}
+.week-tab.active{border-color:var(--accent2);color:var(--accent);background:rgba(0,212,255,.08)}
+.week-tab.done-tab{border-color:var(--green3);color:var(--green2);background:rgba(0,255,136,.05)}
+.week-tab.boss-tab{border-color:var(--red2);color:var(--red)}
+
+.topic-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.topic-card:hover{border-color:var(--border3)}
+.topic-card.done-card{border-color:var(--green3);background:rgba(0,255,136,.03)}
+.topic-header{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer}
+.topic-chk{width:20px;height:20px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s}
+.topic-chk.done{background:var(--green2);border-color:var(--green2);color:#000}
+.topic-name-wrap{flex:1}
+.topic-nm{font-size:14px;font-weight:600;color:var(--text);transition:color .2s}
+.topic-nm.done{color:var(--text3);text-decoration:line-through}
+.topic-tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.ttag{font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:2px;letter-spacing:.04em}
+.ttag.analog{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid var(--amber2)}
+.ttag.digital{background:rgba(0,212,255,.1);color:var(--accent);border:1px solid var(--accent3)}
+.ttag.pd{background:rgba(255,51,85,.1);color:var(--red);border:1px solid var(--red2)}
+.ttag.coding{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid var(--purple2)}
+.topic-xp{font-family:var(--mono);font-size:11px;color:var(--text3);flex-shrink:0}
+.topic-xp.done{color:var(--green2)}
+.topic-expand-btn{font-family:var(--mono);font-size:14px;color:var(--text3);flex-shrink:0;transition:transform .2s;background:none;border:none;color:var(--text3);cursor:pointer}
+.topic-expand-btn.open{transform:rotate(180deg)}
+
+.topic-detail{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.topic-detail.open{display:block}
+.detail-section{margin-top:12px}
+.detail-head{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;margin-bottom:6px}
+.detail-text{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.resource-list{display:flex;flex-direction:column;gap:5px}
+.resource-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;text-decoration:none;transition:border-color .2s}
+.resource-item:hover{border-color:var(--border3)}
+.res-type{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:2px;flex-shrink:0;margin-top:1px}
+.res-type.book{background:rgba(168,85,247,.15);color:var(--purple);border:1px solid var(--purple2)}
+.res-type.video{background:rgba(255,51,85,.15);color:var(--red);border:1px solid var(--red2)}
+.res-type.web{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid var(--accent3)}
+.res-type.tool{background:rgba(0,255,136,.1);color:var(--green);border:1px solid var(--green3)}
+.res-type.paper{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid var(--amber2)}
+.res-info{flex:1}
+.res-name{font-size:13px;font-weight:600;color:var(--text)}
+.res-desc{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px}
+.res-link{font-family:var(--mono);font-size:9px;color:var(--accent2);margin-top:2px}
+.do-dont{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.do-box{background:rgba(0,255,136,.05);border:1px solid var(--green3);border-radius:4px;padding:8px 10px}
+.dont-box{background:rgba(255,51,85,.05);border:1px solid var(--red2);border-radius:4px;padding:8px 10px}
+.dd-head{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;margin-bottom:5px}
+.do-box .dd-head{color:var(--green)}
+.dont-box .dd-head{color:var(--red)}
+.dd-item{font-size:12px;color:var(--text2);margin-bottom:4px;padding-left:12px;position:relative;line-height:1.4}
+.dd-item::before{content:'›';position:absolute;left:0;color:var(--text3)}
+.self-test{background:rgba(0,212,255,.05);border:1px solid var(--accent3);border-radius:4px;padding:10px 12px;margin-top:8px}
+.self-test-head{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.1em;margin-bottom:6px}
+.test-q{font-size:12px;color:var(--text2);margin-bottom:4px;padding-left:14px;position:relative;line-height:1.4}
+.test-q::before{content:attr(data-n)'.';position:absolute;left:0;color:var(--accent2);font-family:var(--mono);font-size:10px}
+
+/* ── TIMER ── */
+.timer-wrap{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:20px;text-align:center;margin-bottom:16px}
+.timer-display{font-family:var(--head);font-size:48px;font-weight:900;color:var(--accent);letter-spacing:.08em;line-height:1;margin-bottom:12px;transition:color .3s}
+.timer-display.running{color:var(--green)}
+.timer-display.break-mode{color:var(--amber)}
+.timer-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.12em;margin-bottom:16px}
+.timer-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.timer-btn{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.1em;padding:8px 20px;border-radius:4px;border:1px solid;cursor:pointer;transition:all .15s}
+.timer-btn.start{background:var(--green2);color:#000;border-color:var(--green2)}
+.timer-btn.pause{background:var(--amber);color:#000;border-color:var(--amber)}
+.timer-btn.reset{background:transparent;color:var(--text3);border-color:var(--border2)}
+.timer-btn.break{background:transparent;color:var(--purple);border-color:var(--purple2)}
+.timer-btn:hover{opacity:.85}
+.timer-settings{display:flex;gap:12px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.timer-setting{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--text2)}
+.timer-in{background:var(--bg3);border:1px solid var(--border2);border-radius:3px;padding:4px 8px;color:var(--accent);font-family:var(--mono);font-size:12px;width:52px;text-align:center}
+.timer-ring{margin:0 auto 12px;position:relative;width:100px;height:100px}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--text2)}
+.sessions-today{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.session-dot{width:10px;height:10px;border-radius:50%;background:var(--green2)}
+.session-dot.empty{background:var(--bg3);border:1px solid var(--border2)}
+.phase-ring-label{font-family:var(--mono);font-size:9px;color:var(--text3)}
+
+/* ── BOSS ── */
+.boss-arena{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden;transition:border-color .3s}
+.boss-arena.active{border-color:var(--red2)}
+.boss-arena.defeated{border-color:var(--green3)}
+.boss-arena.locked{opacity:.4}
+.boss-arena::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.boss-arena.phase-1::before{background:linear-gradient(180deg,var(--green),var(--green3))}
+.boss-arena.phase-2::before{background:linear-gradient(180deg,var(--accent),var(--accent3))}
+.boss-arena.phase-3::before{background:linear-gradient(180deg,var(--amber),var(--amber2))}
+.boss-arena.phase-4::before{background:linear-gradient(180deg,var(--red),var(--red2))}
+.boss-name{font-family:var(--head);font-size:14px;font-weight:700;letter-spacing:.06em;color:#fff;margin-bottom:4px}
+.boss-desc{font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.5;margin-bottom:10px}
+.boss-reqs{font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:8px}
+.hp-bar-wrap{background:var(--bg);border:1px solid var(--border);border-radius:3px;height:8px;overflow:hidden;margin-bottom:4px}
+.hp-bar-fill{height:100%;border-radius:2px;transition:width .5s}
+.hp-red{background:linear-gradient(90deg,var(--red2),var(--red))}
+.hp-amber{background:linear-gradient(90deg,var(--amber2),var(--amber))}
+.hp-green{background:linear-gradient(90deg,var(--green3),var(--green2))}
+.boss-meta{display:flex;justify-content:space-between;margin-bottom:10px}
+.boss-meta span{font-family:var(--mono);font-size:9px;color:var(--text3)}
+.boss-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.score-in{background:var(--bg3);border:1px solid var(--border2);border-radius:3px;padding:5px 10px;color:var(--accent);font-family:var(--mono);font-size:13px;width:68px}
+.boss-atk{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.1em;padding:7px 16px;border-radius:3px;border:none;cursor:pointer;transition:all .15s}
+.boss-atk.fight{background:var(--red);color:#fff}
+.boss-atk.defeat{background:var(--green2);color:#000}
+.boss-atk:hover{opacity:.85}
+.boss-reward{font-family:var(--mono);font-size:9px;color:var(--text3)}
+.boss-tag{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:2px}
+.boss-tag.locked{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.boss-tag.ready{background:rgba(255,51,85,.12);color:var(--red);border:1px solid var(--red2)}
+.boss-tag.won{background:rgba(0,255,136,.1);color:var(--green);border:1px solid var(--green2)}
+
+/* ── QUIZ ── */
+.quiz-wrap{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:20px;margin-bottom:16px}
+.quiz-topic-sel{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.quiz-sel{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:6px 12px;color:var(--accent);font-family:var(--mono);font-size:11px;cursor:pointer}
+.quiz-btn{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.1em;padding:7px 18px;background:var(--purple);color:#fff;border:none;border-radius:3px;cursor:pointer;transition:opacity .15s}
+.quiz-btn:hover{opacity:.85}
+.quiz-btn:disabled{opacity:.4;cursor:default}
+.quiz-area{min-height:120px}
+.quiz-question{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:10px 14px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .2s;text-align:left}
+.quiz-opt:hover{border-color:var(--accent2);color:var(--text)}
+.quiz-opt.correct{background:rgba(0,255,136,.1);border-color:var(--green2);color:var(--green)}
+.quiz-opt.wrong{background:rgba(255,51,85,.1);border-color:var(--red2);color:var(--red)}
+.quiz-opt.reveal{background:rgba(0,255,136,.06);border-color:var(--green3);color:var(--green2)}
+.quiz-explanation{margin-top:12px;padding:10px 14px;background:rgba(0,212,255,.05);border:1px solid var(--accent3);border-radius:4px;font-size:13px;color:var(--text2);line-height:1.6}
+.quiz-nav{display:flex;gap:8px;margin-top:12px}
+.quiz-score{font-family:var(--mono);font-size:12px;color:var(--text2);margin-top:8px}
+.quiz-loading{font-family:var(--mono);font-size:12px;color:var(--accent2);padding:20px;text-align:center;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ── DEPENDENCY GRAPH ── */
+#dep-canvas{width:100%;border-radius:6px;cursor:grab;display:block}
+#dep-canvas:active{cursor:grabbing}
+.graph-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+
+/* ── LOG ── */
+.log-container{max-height:200px;overflow-y:auto}
+.log-container::-webkit-scrollbar{width:4px}
+.log-container::-webkit-scrollbar-track{background:var(--bg)}
+.log-container::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.log-row{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px}
+.log-row:last-child{border-bottom:none}
+.log-t{color:var(--text3);flex-shrink:0;min-width:40px}
+.log-m{color:var(--text2)}
+.log-m.xp{color:var(--green)}
+.log-m.boss{color:var(--amber)}
+.log-m.streak{color:var(--accent)}
+.log-m.quiz{color:var(--purple)}
+
+/* ── BUTTONS ── */
+.btn{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.1em;padding:7px 16px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#000;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn.danger{color:var(--red);border-color:var(--red2)}
+.btn.danger:hover{background:rgba(255,51,85,.1)}
+.btn.sm{padding:5px 10px;font-size:9px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg3);border:1px solid var(--accent2);border-radius:6px;padding:10px 24px;font-family:var(--mono);font-size:12px;color:var(--accent);opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap;letter-spacing:.05em}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.green{border-color:var(--green3);color:var(--green)}
+#toast.amber{border-color:var(--amber2);color:var(--amber)}
+#toast.boss{border-color:var(--red2);color:var(--red)}
+
+/* ── MISC ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.tag{display:inline-block;font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:2px;letter-spacing:.04em}
+.tag.blue{background:rgba(0,212,255,.1);color:var(--accent);border:1px solid var(--accent3)}
+.tag.green{background:rgba(0,255,136,.1);color:var(--green);border:1px solid var(--green3)}
+.tag.amber{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid var(--amber2)}
+.tag.red{background:rgba(255,51,85,.1);color:var(--red);border:1px solid var(--red2)}
+.tag.gray{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.manual-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.xp-in{background:var(--bg3);border:1px solid var(--border2);border-radius:3px;padding:6px 10px;color:var(--green);font-family:var(--mono);font-size:13px;width:80px}
+.sess-label{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.empty-state{text-align:center;padding:30px;font-family:var(--mono);font-size:11px;color:var(--text3)}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:600px){.stat-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="scanline"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">VLSI<span>QUEST</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard')">⚡ Dashboard</button>
+      <button class="nav-tab" onclick="showPage('checklist')">✓ Checklist</button>
+      <button class="nav-tab" onclick="showPage('graph')">◈ Topic Graph</button>
+      <button class="nav-tab" onclick="showPage('timer')">◷ Study Timer</button>
+      <button class="nav-tab" onclick="showPage('bosses')">⚔ Boss Battles</button>
+      <button class="nav-tab" onclick="showPage('quiz')">◎ AI Quiz</button>
+      <button class="nav-tab" onclick="showPage('log')">≡ Log</button>
+    </div>
+    <div class="nav-right">
+      <div class="streak-pill">🔥 <span id="nav-streak">0</span> day streak</div>
+      <div class="xp-pill">⚡ <span id="nav-xp">0</span> XP</div>
+      <button class="checkin-btn" onclick="checkIn()">⚡ CHECK IN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-eyebrow">// AGENT: EE22BTECH11042 · MISSION: VLSI CONQUEST</div>
+    <div class="hero-title">VLSI <span>QUEST</span></div>
+    <div class="hero-sub">TARGET: QUALCOMM · NVIDIA · SYNOPSYS · CADENCE · ADI · MICRON · MEDIATEK · INTEL</div>
+    <div class="rank-display">
+      <div class="rank-ico" id="rank-ico">⚡</div>
+      <div class="rank-info">
+        <div class="rank-title" id="rank-title">SILICON APPRENTICE</div>
+        <div class="rank-sub2" id="rank-next">0 XP to Gate-Level Grunt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card s-blue"><div class="stat-label">// TOTAL XP</div><div class="stat-val c-blue" id="s-xp">0</div><div class="stat-hint" id="s-rank-level">Rank 1 / 8</div></div>
+    <div class="stat-card s-green"><div class="stat-label">// TOPICS DONE</div><div class="stat-val c-green" id="s-topics">0/42</div><div class="stat-hint" id="s-pct">0% complete</div></div>
+    <div class="stat-card s-amber"><div class="stat-label">// STREAK</div><div class="stat-val c-amber" id="s-streak">0</div><div class="stat-hint">day streak</div></div>
+    <div class="stat-card s-purple"><div class="stat-label">// BOSSES</div><div class="stat-val c-purple" id="s-bosses">0/4</div><div class="stat-hint">defeated</div></div>
+    <div class="stat-card s-red"><div class="stat-label">// QUIZ SCORE</div><div class="stat-val c-red" id="s-quiz">0%</div><div class="stat-hint" id="s-quiz-count">0 questions answered</div></div>
+  </div>
+
+  <div class="xp-bar-wrap">
+    <div class="xp-bar-top"><div class="xp-bar-label">// MASTER XP PROGRESS [0 → 4200]</div><div class="xp-bar-count" id="xp-count">0 XP</div></div>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    <div class="xp-milestones"><span class="xp-mile">0</span><span class="xp-mile">Grunt 300</span><span class="xp-mile">Ranger 700</span><span class="xp-mile">Samurai 1200</span><span class="xp-mile">Warrior 1800</span><span class="xp-mile">Knight 2500</span><span class="xp-mile">Master 4200</span></div>
+    <div class="phase-bars" id="phase-bars"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">// SKILL TREE</span><span class="tag blue" id="skills-count">0/14</span></div>
+      <div class="panel-body" id="skill-tree"></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head"><span class="panel-title">// ACTIVITY HEATMAP — 14 WEEKS</span></div>
+        <div class="heatmap-grid" id="heatmap"></div>
+        <div class="hm-legend">
+          <div class="hm-leg"><div class="hm-dot" style="background:var(--bg)"></div>0%</div>
+          <div class="hm-leg"><div class="hm-dot" style="background:rgba(0,212,255,.15)"></div>&lt;50%</div>
+          <div class="hm-leg"><div class="hm-dot" style="background:rgba(0,212,255,.4)"></div>&lt;100%</div>
+          <div class="hm-leg"><div class="hm-dot" style="background:var(--green2)"></div>100%</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// RECENT ACTIVITY</span></div>
+        <div class="panel-body no-pad" style="padding:10px 16px"><div class="log-container" id="dash-log"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="page" id="page-checklist">
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-head"><span class="panel-title">// WEEK NAVIGATOR</span><span id="wk-xp-badge" class="tag green">0 XP earned</span></div>
+    <div class="panel-body">
+      <div class="week-tabs" id="week-tabs"></div>
+      <div id="week-progress-bar" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div id="topic-cards"></div>
+</div>
+
+<!-- GRAPH -->
+<div class="page" id="page-graph">
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">// TOPIC DEPENDENCY GRAPH</span>
+      <div class="graph-controls">
+        <button class="btn sm" onclick="resetGraph()">RESET VIEW</button>
+        <span class="tag blue" id="graph-info">Click node to expand</span>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <canvas id="dep-canvas" height="520"></canvas>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px" id="graph-detail-panel" style="display:none">
+    <div class="panel-head"><span class="panel-title" id="graph-detail-title">// SELECT A NODE</span></div>
+    <div class="panel-body" id="graph-detail-body"></div>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div class="page" id="page-timer">
+  <div class="grid2">
+    <div>
+      <div class="timer-wrap">
+        <div class="timer-label" id="timer-mode-label">FOCUS SESSION</div>
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div style="display:flex;gap:20px;justify-content:center;margin-bottom:14px">
+          <div style="text-align:center">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3)">TODAY</div>
+            <div style="font-family:var(--head);font-size:18px;color:var(--accent)" id="timer-today">0 min</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3)">SESSIONS</div>
+            <div style="font-family:var(--head);font-size:18px;color:var(--green)" id="timer-sessions">0</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text3)">TOTAL HRS</div>
+            <div style="font-family:var(--head);font-size:18px;color:var(--purple)" id="timer-total">0</div>
+          </div>
+        </div>
+        <div class="timer-settings">
+          <div class="timer-setting"><span>Focus:</span><input type="number" class="timer-in" id="focus-min" value="25" min="1" max="120"> min</div>
+          <div class="timer-setting"><span>Break:</span><input type="number" class="timer-in" id="break-min" value="5" min="1" max="30"> min</div>
+        </div>
+        <div class="timer-btns">
+          <button class="timer-btn start" id="timer-start-btn" onclick="timerToggle()">▶ START</button>
+          <button class="timer-btn reset" onclick="timerReset()">↺ RESET</button>
+          <button class="timer-btn break" onclick="timerBreak()">☕ BREAK</button>
+        </div>
+        <div class="sessions-today" id="sessions-dots"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// TODAY'S SESSIONS</span></div>
+        <div class="panel-body" id="session-log"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head"><span class="panel-title">// STUDY STATS</span></div>
+        <div class="panel-body">
+          <div class="stat-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+            <div class="stat-card s-blue" style="padding:12px"><div class="stat-label">TOTAL STUDY TIME</div><div class="stat-val c-blue" id="t-total-min" style="font-size:20px">0</div><div class="stat-hint">minutes all-time</div></div>
+            <div class="stat-card s-green" style="padding:12px"><div class="stat-label">BEST STREAK</div><div class="stat-val c-green" id="t-best-streak" style="font-size:20px">0</div><div class="stat-hint">days</div></div>
+            <div class="stat-card s-amber" style="padding:12px"><div class="stat-label">AVG / DAY</div><div class="stat-val c-amber" id="t-avg-day" style="font-size:20px">0</div><div class="stat-hint">minutes</div></div>
+            <div class="stat-card s-purple" style="padding:12px"><div class="stat-label">TOPICS / HOUR</div><div class="stat-val c-purple" id="t-tph" style="font-size:20px">0</div><div class="stat-hint">efficiency</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// LOG MANUAL SESSION</span></div>
+        <div class="panel-body">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="sess-label">Duration:</span>
+              <input type="number" class="xp-in" id="man-min" value="60" min="5" max="300" style="width:70px"> min
+              <span class="sess-label">Topic:</span>
+              <select class="quiz-sel" id="man-topic" style="flex:1"></select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="sess-label">Notes:</span>
+              <input type="text" id="man-notes" placeholder="What did you study?" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:3px;padding:6px 10px;color:var(--text);font-family:var(--mono);font-size:11px">
+            </div>
+            <button class="btn primary" onclick="logManualSession()">+ LOG SESSION</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOSSES -->
+<div class="page" id="page-bosses">
+  <div class="grid2">
+    <div id="boss-list"></div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head"><span class="panel-title">// BATTLE GUIDE</span></div>
+        <div class="panel-body">
+          <div class="detail-text">Each boss guards a phase gate. Enter your self-test score (0–100). Score 80+ to defeat. Bosses award XP and unlock the next boss.</div>
+          <div class="divider"></div>
+          <div class="detail-text"><span style="color:var(--green)">✓ Phase 1 Boss</span> — Unlock after completing any Phase 1 topics</div>
+          <div class="detail-text"><span style="color:var(--accent)">✓ Phase 2 Boss</span> — Requires Phase 1 Boss defeated</div>
+          <div class="detail-text"><span style="color:var(--amber)">✓ Phase 3 Boss</span> — Requires Phase 2 Boss defeated</div>
+          <div class="detail-text"><span style="color:var(--red)">✓ Final Boss</span> — Requires Phase 3 Boss defeated</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// BATTLE STATS</span></div>
+        <div class="panel-body">
+          <div class="stat-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+            <div class="stat-card s-red" style="padding:12px"><div class="stat-label">BOSSES DEFEATED</div><div class="stat-val c-red" id="b-defeated" style="font-size:20px">0/4</div></div>
+            <div class="stat-card s-amber" style="padding:12px"><div class="stat-label">BOSS XP EARNED</div><div class="stat-val c-amber" id="b-xp" style="font-size:20px">0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="grid2">
+    <div>
+      <div class="quiz-wrap">
+        <div class="quiz-topic-sel">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">TOPIC:</span>
+          <select class="quiz-sel" id="quiz-topic-sel"></select>
+          <button class="quiz-btn" id="quiz-gen-btn" onclick="generateQuiz()">⚡ GENERATE QUIZ</button>
+        </div>
+        <div class="quiz-area" id="quiz-area">
+          <div class="empty-state">Select a topic and click Generate Quiz.<br>Claude will create 5 custom questions for you.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head"><span class="panel-title">// QUIZ STATS</span></div>
+        <div class="panel-body">
+          <div class="stat-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+            <div class="stat-card s-purple" style="padding:12px"><div class="stat-label">TOTAL ANSWERED</div><div class="stat-val c-purple" id="q-total" style="font-size:20px">0</div></div>
+            <div class="stat-card s-green" style="padding:12px"><div class="stat-label">CORRECT</div><div class="stat-val c-green" id="q-correct" style="font-size:20px">0</div></div>
+            <div class="stat-card s-blue" style="padding:12px"><div class="stat-label">ACCURACY</div><div class="stat-val c-blue" id="q-acc" style="font-size:20px">0%</div></div>
+            <div class="stat-card s-amber" style="padding:12px"><div class="stat-label">QUIZ XP</div><div class="stat-val c-amber" id="q-xp" style="font-size:20px">0</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// WEAK TOPICS</span></div>
+        <div class="panel-body" id="weak-topics"><div class="empty-state">Answer quizzes to see weak areas.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div class="page" id="page-log">
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">// FULL ACTIVITY LOG</span><button class="btn sm danger" onclick="confirmReset()">RESET ALL</button></div>
+      <div class="panel-body no-pad" style="padding:12px 16px"><div class="log-container" style="max-height:500px" id="full-log"></div></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head"><span class="panel-title">// ADD SESSION XP</span></div>
+        <div class="panel-body">
+          <div class="manual-row">
+            <input type="number" class="xp-in" id="manual-xp-in" value="50" min="10" max="500" step="10">
+            <span class="sess-label">XP for today's session</span>
+            <button class="btn primary" onclick="addManualXP()">+ ADD XP</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">// EXPORT / IMPORT</span></div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn" onclick="exportData()">⬇ EXPORT PROGRESS JSON</button>
+          <button class="btn" onclick="document.getElementById('import-in').click()">⬆ IMPORT PROGRESS</button>
+          <input type="file" id="import-in" accept=".json" style="display:none" onchange="importData(event)">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3)">Export saves your data as a JSON file. Import restores it on any device.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════ DATA ═══════════════════════════════ */
+const RANKS=[
+  {min:0,ico:'⚡',name:'SILICON APPRENTICE'},
+  {min:300,ico:'🔧',name:'GATE-LEVEL GRUNT'},
+  {min:700,ico:'💻',name:'RTL RANGER'},
+  {min:1200,ico:'⚗️',name:'SYNTHESIS SAMURAI'},
+  {min:1800,ico:'⏱️',name:'TIMING WARRIOR'},
+  {min:2500,ico:'🗺️',name:'PD KNIGHT'},
+  {min:3200,ico:'🧪',name:'VERIF VANGUARD'},
+  {min:4200,ico:'🏆',name:'VLSI MASTER'},
+];
+
+const SKILLS=[
+  {id:'circuits',nm:'Circuits',ico:'⚡',w:1,p:1,xp:300},
+  {id:'devices',nm:'Devices',ico:'🔬',w:2,p:1,xp:300},
+  {id:'cmos',nm:'CMOS',ico:'🔧',w:3,p:1,xp:300},
+  {id:'analog',nm:'Analog',ico:'〰️',w:4,p:1,xp:300},
+  {id:'memory',nm:'Memory',ico:'💾',w:5,p:1,xp:300},
+  {id:'sv-rtl',nm:'SV RTL',ico:'💻',w:6,p:2,xp:400},
+  {id:'datapath',nm:'Datapath',ico:'🔢',w:7,p:2,xp:400},
+  {id:'uvm',nm:'UVM',ico:'🧪',w:8,p:2,xp:400},
+  {id:'synth',nm:'Synthesis',ico:'⚙️',w:9,p:2,xp:400},
+  {id:'pd',nm:'Phys Des',ico:'🗺️',w:10,p:3,xp:500},
+  {id:'sta',nm:'STA',ico:'⏱️',w:11,p:3,xp:500},
+  {id:'dft',nm:'DFT',ico:'🐛',w:12,p:3,xp:500},
+  {id:'mock',nm:'Interviews',ico:'🎯',w:13,p:4,xp:300},
+  {id:'apply',nm:'Apply',ico:'🚀',w:14,p:4,xp:200},
+];
+
+const TOPICS={
+  1:[
+    {id:'kvl',nm:'KVL / KCL + Mesh & Nodal analysis',xp:40,tags:['analog'],
+     detail:'Master KVL and KCL before anything else. Every VLSI circuit interview starts with a network theory question. Solve minimum 5 circuits per day.',
+     dos:['Solve every problem by hand first, verify with Ngspice','Write KVL equations symbolically before substituting','Draw circuit before analyzing it'],
+     donts:['Read theory without solving problems','Spend more than 15 min stuck on one problem','Trust simulation alone without hand-calculation'],
+     tests:['Solve 3 mesh analysis circuits — 100% correct, no notes','Find Thevenin equivalent with dependent source','Derive RC step response full derivation'],
+     resources:[
+       {type:'book',name:'Alexander & Sadiku',desc:'Fundamentals of Electric Circuits — best KVL/KCL problems',url:'https://www.amazon.in/Fundamentals-Electric-Circuits-Charles-Alexander/dp/0078028221'},
+       {type:'video',name:'NPTEL Network Theory',desc:'IIT Kharagpur — Prof S.C. Dutta Roy. Watch 2 lectures/day.',url:'https://nptel.ac.in/courses/108105143'},
+       {type:'web',name:'All About Circuits',desc:'Free textbook online. Great worked examples per topic.',url:'https://www.allaboutcircuits.com/textbook/'},
+       {type:'video',name:'Neso Academy — Electric Circuits',desc:'Short 10-15 min videos per topic. Good for quick revision.',url:'https://www.youtube.com/playlist?list=PLBlnK6fEyqRgqa68HWlN_CpEEjhMdzox4'},
+     ]},
+    {id:'thev',nm:'Thevenin / Norton / Superposition',xp:40,tags:['analog'],
+     detail:'Simplification theorems. Find Vth, Rth, In for circuits with dependent and independent sources. Know when to use each.',
+     dos:['Understand WHY Thevenin works, not just how','Convert between Norton and Thevenin freely','Practice with dependent sources — harder variant'],
+     donts:['Memorize formulas without understanding derivation','Skip circuits with dependent sources'],
+     tests:['Find Thevenin for circuit with dependent current source','Convert Norton to Thevenin and verify equivalence'],
+     resources:[
+       {type:'book',name:'Hayt & Kemmerly',desc:'Engineering Circuit Analysis — excellent Thevenin chapter',url:'https://www.amazon.in/Engineering-Circuit-Analysis-William-Hayt/dp/0073529575'},
+       {type:'video',name:'Prof. Ali Hajimiri — Caltech',desc:'Supernode and superloop techniques — free on YouTube',url:'https://www.youtube.com/watch?v=7d93TNZU3oY'},
+     ]},
+    {id:'rc',nm:'RC / RL / RLC — time & frequency domain',xp:40,tags:['analog'],
+     detail:'Step response derivation. Time constants (τ=RC, τ=L/R). Overdamped/underdamped/critical RLC. Foundation for Elmore delay in Week 3.',
+     dos:['Derive step response from scratch every time','Understand overdamped vs underdamped physically','Connect RC time constant to CMOS propagation delay'],
+     donts:['Memorize formulas without deriving them','Skip RLC — it appears in filter and PLL questions'],
+     tests:['Derive complete step response of RC with initial conditions','Find natural frequency and damping ratio of RLC'],
+     resources:[
+       {type:'video',name:'MIT OCW 6.002',desc:'Circuits and Electronics — best RC/RLC coverage free',url:'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/'},
+       {type:'tool',name:'Ngspice',desc:'Simulate and verify RC/RL/RLC step responses free',url:'https://ngspice.sourceforge.io/'},
+     ]},
+    {id:'ac',nm:'AC analysis + phasors + Bode plot',xp:40,tags:['analog'],
+     detail:'Complex impedance Z=R+jX. Transfer functions. Bode plot: magnitude in dB, phase. Pole-zero interpretation. Critical for feedback and filter analysis.',
+     dos:['Draw Bode plots by hand — asymptotic approximation first','Understand pole/zero effect on magnitude and phase','Connect to amplifier bandwidth in Week 4'],
+     donts:['Only use software to plot Bode — learn to sketch by hand'],
+     tests:['Sketch Bode for H(s) = 100/(1+s/1000)','Find poles and zeros of transfer function, identify their effect'],
+     resources:[
+       {type:'video',name:'Brian Douglas — Control Systems',desc:'Best Bode plot tutorial on YouTube',url:'https://www.youtube.com/watch?v=_eh1conN6YM'},
+       {type:'book',name:'Sedra & Smith',desc:'Microelectronic Circuits Ch 1-2 — AC analysis in circuit context',url:'https://www.amazon.in/Microelectronic-Circuits-Adel-S-Sedra/dp/0199476373'},
+     ]},
+    {id:'bool',nm:'Boolean algebra + K-maps (parallel)',xp:20,tags:['digital'],
+     detail:'Parallel track. Boolean algebra: De Morgan laws, consensus theorem. K-map minimization (2,3,4 variable). SOP and POS forms. Fast revision.',
+     dos:['Complete K-map problems in 2 minutes each','Practice both SOP and POS minimization'],
+     donts:['Spend more than 3 days on this — it is revision only'],
+     tests:['Minimize f(A,B,C,D) = Σm(0,2,5,7,8,10,13,15) in 3 minutes'],
+     resources:[
+       {type:'book',name:'Morris Mano',desc:'Digital Design Ch 1-2 — standard reference',url:'https://www.amazon.in/Digital-Design-5th-Morris-Mano/dp/0132774208'},
+       {type:'web',name:'Neso Academy Digital',desc:'Boolean algebra playlist — short focused videos',url:'https://www.youtube.com/playlist?list=PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm'},
+     ]},
+  ],
+  2:[
+    {id:'pn',nm:'PN junction + diode I-V',xp:40,tags:['analog'],
+     detail:'Band theory, depletion region, built-in potential. Forward and reverse bias. Shockley equation. Minority carrier injection. Breakdown: Zener vs avalanche.',
+     dos:['Derive built-in potential from carrier concentrations','Understand physical mechanism of each breakdown'],
+     donts:['Skip minority carrier physics — appears in every device interview'],
+     tests:['Calculate built-in potential for given doping levels','Identify Zener vs avalanche from I-V shape'],
+     resources:[
+       {type:'book',name:'Neamen',desc:'Semiconductor Physics and Devices Ch 4-7 — best device physics',url:'https://www.amazon.in/Semiconductor-Physics-Devices-Basic-Principles/dp/0073529583'},
+       {type:'video',name:'MIT OCW 6.012',desc:'Prof. del Alamo — world-class device physics lectures free',url:'https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2005/'},
+     ]},
+    {id:'mos',nm:'MOSFET regions + I-V derivation',xp:50,tags:['analog'],
+     detail:'MOSFET structure. Threshold voltage Vth. Cutoff/linear/saturation I-V equations — derive them. Short-channel effects: DIBL, velocity saturation, subthreshold slope.',
+     dos:['Derive ID equations for all three regions from scratch','Calculate ID for given VGS, VDS — practice 10 examples'],
+     donts:['Memorize I-V equations without derivation','Ignore short-channel effects — critical for advanced node companies'],
+     tests:['Derive ID in saturation from first principles','Calculate ID for given W/L, VGS, VDS — identify region first'],
+     resources:[
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 2 — MOSFET in VLSI context',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+       {type:'video',name:'NPTEL VLSI',desc:'IIT Bombay — device physics to process lectures',url:'https://nptel.ac.in/courses/108101092'},
+     ]},
+    {id:'ssm',nm:'Small-signal model (gm, ro, Cgs)',xp:40,tags:['analog'],
+     detail:'gm=2ID/(VGS-Vth), ro=|VA|/ID. Cgs and Cgd — key for frequency response. Derive gm from ID expression. Used in every amplifier analysis.',
+     dos:['Draw small-signal model from scratch — practice until automatic','Calculate gm and ro from given bias point'],
+     donts:['Skip Cgd — it causes Miller effect which every interview asks about'],
+     tests:['Draw complete small-signal model. Calculate gm, ro for ID=100μA, VA=20V'],
+     resources:[
+       {type:'book',name:'Razavi',desc:'Design of Analog CMOS Circuits Ch 2-3 — best small-signal treatment',url:'https://www.amazon.in/Design-Analog-CMOS-Integrated-Circuits/dp/0072524964'},
+       {type:'video',name:'Razavi YouTube',desc:'Prof Razavi teaches his own textbook — exceptional quality',url:'https://www.youtube.com/c/behzadrazavi'},
+     ]},
+    {id:'sce',nm:'Short-channel effects (DIBL, SCE)',xp:40,tags:['analog'],
+     detail:'DIBL reduces Vth at high VDS. Velocity saturation limits current. Hot carrier injection causes reliability degradation. Subthreshold slope limits OFF current scaling.',
+     dos:['Understand physical mechanism of each effect','Know which effects are critical at which node sizes (5nm, 3nm)'],
+     donts:['Only learn names without physical intuition'],
+     tests:['Explain DIBL mechanism. At what VDS does it become significant?','Why does velocity saturation make ID linear with VGS-Vth in saturation?'],
+     resources:[
+       {type:'book',name:'Taur & Ning',desc:'Fundamentals of Modern VLSI Devices — advanced short-channel treatment',url:'https://www.cambridge.org/core/books/fundamentals-of-modern-vlsi-devices/'},
+       {type:'video',name:'Mark Lundstrom — Purdue',desc:'Nanoscale transistors on YouTube — excellent short-channel coverage',url:'https://www.youtube.com/watch?v=oSgHgFtjHN8'},
+     ]},
+    {id:'seql',nm:'Sequential logic — FF timing (parallel)',xp:20,tags:['digital'],
+     detail:'D/JK/T flip-flops. Setup time tsu, hold time th, clock-to-Q delay tcq. Metastability: what it is, MTBF concept. Synchronizers for CDC.',
+     dos:['Understand setup/hold time physically — not just by definition','Connect FF timing directly to STA in Week 11'],
+     donts:['Confuse latch with flip-flop in an interview'],
+     tests:['Draw D-FF timing diagram showing setup and hold windows','Explain metastability — what causes it and how synchronizers help'],
+     resources:[
+       {type:'video',name:'Neso Academy Digital',desc:'Flip-flop timing playlist',url:'https://www.youtube.com/playlist?list=PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm'},
+     ]},
+  ],
+  3:[
+    {id:'inv',nm:'CMOS inverter — full VTC + noise margin',xp:60,tags:['analog','digital'],
+     detail:'VOH/VOL/VIH/VIL derivation. NMH=VOH-VIH, NML=VIL-VOL. Switching threshold. Static power (leakage). Dynamic power P=αCVDD²f. Propagation delay. #1 most-interviewed VLSI topic.',
+     dos:['Derive VTC and all four switching parameters mathematically','Understand WHY PMOS is 2x wider: mobility difference','Connect dynamic power formula to each physical parameter'],
+     donts:['Only use simulator to find noise margins','Apply sizing rules blindly without understanding mobility ratio'],
+     tests:['Derive NMH and NML for VDD=1.8V, Vth_n=0.4V, Vth_p=0.5V','Size NAND3 for equal drive strength to inverter with Wn=1, Wp=2'],
+     resources:[
+       {type:'book',name:'Rabaey',desc:'Digital Integrated Circuits Ch 5 — deep inverter analysis',url:'https://www.amazon.in/Digital-Integrated-Circuits-2nd/dp/0130909963'},
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 5 — CMOS logic design',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+       {type:'video',name:'NPTEL VLSI IIT Madras',desc:'CMOS circuits and logic design lectures free',url:'https://nptel.ac.in/courses/108106092'},
+     ]},
+    {id:'ngates',nm:'CMOS NAND/NOR sizing + stick diagrams',xp:40,tags:['digital'],
+     detail:'NAND/NOR transistor networks. PDN (pull-down) and PUN (pull-up) are duals. Series transistors need wider W. Stick diagrams for layout planning.',
+     dos:['Understand PDN-PUN duality — makes gate design systematic','Practice Euler path method for stick diagrams'],
+     donts:['Size NAND/NOR without understanding series resistance increase'],
+     tests:['Draw transistor-level 3-input NOR. Size for equal drive strength.','Draw stick diagram for 2-input NAND.'],
+     resources:[
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 6 — layout and stick diagrams',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+     ]},
+    {id:'le',nm:'Logical effort + Elmore delay model',xp:50,tags:['digital'],
+     detail:'Elmore delay: τ=Σ(Ri×Ci downstream). Logical effort g=Cin_gate/Cin_inverter. Path effort F=GBH. Optimal stages N≈log4(F). Best stage effort ≈4.',
+     dos:['Derive Elmore delay for 4-transistor series chain by hand','Calculate optimal number of stages for given path effort'],
+     donts:['Use logical effort formulas without knowing what they optimize','Skip Elmore — it is the basis of STA tools'],
+     tests:['Path: G=4, H=2, B=8. Find optimal stages and sizes.','Elmore delay for 4-stage RC chain with identical R and C.'],
+     resources:[
+       {type:'book',name:'Sutherland et al.',desc:'Logical Effort: Designing Fast CMOS Circuits — the definitive reference',url:'https://www.amazon.in/Logical-Effort-Designing-Fast-Circuits/dp/1558605576'},
+       {type:'video',name:'NPTEL VLSI',desc:'Gate sizing and logical effort lectures',url:'https://nptel.ac.in/courses/108106092'},
+     ]},
+    {id:'ptl',nm:'Pass-transistor + TG logic',xp:30,tags:['digital'],
+     detail:'XOR and MUX implementation using pass transistors. Transmission gate: parallel NMOS-PMOS. Area-efficient alternatives to complementary CMOS.',
+     dos:['Design XOR using transmission gates','Understand when to use TG vs complementary CMOS'],
+     donts:['Ignore body effect in pass-transistor logic analysis'],
+     tests:['Implement 2:1 MUX using transmission gates. Show transistor level.'],
+     resources:[
+       {type:'book',name:'Rabaey',desc:'Digital Integrated Circuits Ch 6 — pass-transistor logic',url:'https://www.amazon.in/Digital-Integrated-Circuits-2nd/dp/0130909963'},
+     ]},
+    {id:'fsm0',nm:'FSM: Mealy/Moore state diagrams (parallel)',xp:20,tags:['digital'],
+     detail:'Parallel track. Mealy vs Moore. One-hot vs binary encoding. Draw state diagram → state table → next state logic. Safe FSMs: handle illegal states.',
+     dos:['Code FSMs in SV immediately — do not wait for Month 2','Practice sequence detector FSM: draw then code'],
+     donts:['Only learn FSM conceptually — must also code it'],
+     tests:['Draw Moore FSM for sequence detector (101). Write state table.','Code traffic light FSM in SV on EDAPlayground.'],
+     resources:[
+       {type:'tool',name:'EDAPlayground',desc:'Free SV simulator — start coding FSMs today',url:'https://www.edaplayground.com'},
+       {type:'video',name:'Onur Mutlu — CMU',desc:'Digital Design FSM lectures on YouTube',url:'https://www.youtube.com/channel/UCIwQ8uOeRFgOEvBLYc3kc3g'},
+     ]},
+  ],
+  4:[
+    {id:'cs',nm:'CS / CG / CD amplifier topologies',xp:50,tags:['analog'],
+     detail:'Common-Source: Av=-gm(ro||RD), high Rin. Common-Gate: low Rin=1/gm, RF applications. Common-Drain: Av≈1, Rout≈1/gm — voltage buffer. Know which for which application.',
+     dos:['Derive gain, Rin, Rout for all 3 using small-signal model','Know which topology for each application — practice verbally'],
+     donts:['Memorize gain formulas without drawing small-signal circuit'],
+     tests:['Draw CS amp with RD, RS. Find Av, Rin, Rout using small-signal. No notes.','Which topology for RF input matching? Why?'],
+     resources:[
+       {type:'book',name:'Razavi',desc:'Design of Analog CMOS Integrated Circuits Ch 3-5',url:'https://www.amazon.in/Design-Analog-CMOS-Integrated-Circuits/dp/0072524964'},
+       {type:'video',name:'Razavi YouTube',desc:'Amplifier topologies taught by the author himself',url:'https://www.youtube.com/c/behzadrazavi'},
+       {type:'video',name:'MIT OCW 6.301',desc:'Solid-State Circuits — analog sections, world-class',url:'https://ocw.mit.edu/courses/6-301-solid-state-circuits-fall-2010/'},
+     ]},
+    {id:'mir',nm:'Current mirrors — basic, cascode, Wilson',xp:40,tags:['analog'],
+     detail:'Basic mirror: IOUT/IREF=(W/L)2/(W/L)1. Cascode: Rout≈gm·ro². Wilson: feedback-based. Errors from channel length modulation. Used in sense amps, bias circuits, DACs.',
+     dos:['Derive output resistance of cascode mirror step by step','Understand WHY cascode improves Rout'],
+     donts:['Skip cascode — it appears in every analog interview'],
+     tests:['Design cascode current mirror. Derive Rout. What is headroom penalty?'],
+     resources:[
+       {type:'book',name:'Razavi',desc:'Ch 5-6 — current mirrors and biasing in depth',url:'https://www.amazon.in/Design-Analog-CMOS-Integrated-Circuits/dp/0072524964'},
+     ]},
+    {id:'diffp',nm:'Differential pair + op-amp internals',xp:40,tags:['analog'],
+     detail:'CMRR concept. Differential gain vs common-mode gain. Two-stage CMOS op-amp: diff pair → CS stage → output. GBW, slew rate, output swing.',
+     dos:['Understand CMRR physically — why diff pair rejects common mode','Draw two-stage op-amp from memory'],
+     donts:['Only know op-amp as ideal black box'],
+     tests:['What is CMRR? Derive for simple differential pair.','Draw two-stage CMOS op-amp. Identify each stage purpose.'],
+     resources:[
+       {type:'book',name:'Razavi',desc:'Ch 9-10 — differential amplifiers and op-amps',url:'https://www.amazon.in/Design-Analog-CMOS-Integrated-Circuits/dp/0072524964'},
+       {type:'video',name:'NPTEL Analog ICs',desc:'IIT Bombay — covers all topologies free',url:'https://nptel.ac.in/courses/108101092'},
+     ]},
+    {id:'fdbk',nm:'Feedback + stability + phase margin',xp:40,tags:['analog'],
+     detail:'Loop gain. Stability criterion. Phase margin: at least 45° for stability. Compensation: Miller capacitor. Bode plot of loop gain to find PM.',
+     dos:['Calculate phase margin from loop gain Bode plot','Understand Miller compensation physically'],
+     donts:['Only memorize PM > 45° rule without understanding why'],
+     tests:['An op-amp has poles at 1MHz and 50MHz. Is it stable? What PM?'],
+     resources:[
+       {type:'video',name:'Brian Douglas',desc:'Control Systems — feedback stability series, excellent',url:'https://www.youtube.com/user/ControlLectures'},
+     ]},
+    {id:'pipe0',nm:'Pipelining + hazards intro (parallel)',xp:20,tags:['digital'],
+     detail:'5-stage pipeline: IF→ID→EX→MEM→WB. Data hazards: RAW, WAR, WAW. Forwarding/bypassing. Control hazards: branch prediction. Structural hazards.',
+     dos:['Draw pipeline diagram with all 5 stages','Understand RAW as most common hazard'],
+     donts:['Confuse structural with data hazards'],
+     tests:['In 5-stage pipeline, i3 needs result of i1 (produced in EX). What hazard? Fix?'],
+     resources:[
+       {type:'book',name:'Patterson & Hennessy',desc:'Computer Organization and Design Ch 4 — pipelining',url:'https://www.amazon.in/Computer-Organization-Design-RISC-V-Architecture/dp/0128122757'},
+     ]},
+  ],
+  5:[
+    {id:'sram',nm:'SRAM 6T cell + SNM + sense amplifier',xp:50,tags:['analog','digital'],
+     detail:'Read operation: bitlines precharged, word line high, cell flips sense amp. Write: overpower cell with write driver. SNM: butterfly curve width. Your EE5660 course is strong base here.',
+     dos:['Draw 6T cell from memory. Label all transistors.','Understand SNM degradation mechanisms'],
+     donts:['Skip sense amp — it directly uses current mirror knowledge from Week 4'],
+     tests:['Draw 6T SRAM cell. Explain read operation step by step.','Why does sense amp need matched loads? Connect to differential pair.'],
+     resources:[
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 12 — memory arrays',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+       {type:'video',name:'NPTEL VLSI IIT Madras',desc:'Memory circuit lectures covering SRAM in depth',url:'https://nptel.ac.in/courses/108106092'},
+     ]},
+    {id:'dram',nm:'DRAM + Flash architecture concepts',xp:30,tags:['analog'],
+     detail:'Capacitor storage, refresh requirement, RAS/CAS timing. Flash: charge trapping in floating gate. SLC/MLC/TLC tradeoffs. Relevant for Micron interviews.',
+     dos:['Understand refresh requirement physically — why capacitor leaks','Know SLC/MLC/TLC tradeoff: density vs endurance vs speed'],
+     donts:['Need transistor-level DRAM design — block level is enough for digital roles'],
+     tests:['Why does DRAM need refresh? What happens without it?','SLC vs TLC: which for data center? Why?'],
+     resources:[
+       {type:'web',name:'Micron Tech Notes',desc:'micron.com — DRAM architecture overview, industry perspective',url:'https://www.micron.com/products/dram'},
+       {type:'video',name:'Computerphile',desc:'How NAND Flash works — excellent intuition builder',url:'https://www.youtube.com/watch?v=vdMwq8EJ6nQ'},
+     ]},
+    {id:'pwr',nm:'Power reduction techniques',xp:40,tags:['analog','digital'],
+     detail:'Clock gating: disable clock to idle blocks. Power gating: cut VDD — eliminates leakage. DVFS: P∝V²f. Multi-Vt: high-Vt on non-critical paths. Body biasing.',
+     dos:['Understand when to use clock gating vs power gating','Know DVFS impact: halving voltage = 4x power reduction'],
+     donts:['Think clock gating eliminates all power — leakage still exists'],
+     tests:['When do you use power gating instead of clock gating?','A block runs at 500MHz 1.8V. Drop to 250MHz 1.0V. Power reduction?'],
+     resources:[
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 5 — power analysis',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+     ]},
+    {id:'pll',nm:'PLL block-level understanding',xp:30,tags:['analog'],
+     detail:'PFD compares reference and feedback. Charge pump converts phase error to current. Loop filter: low-pass, smooths current to control voltage. VCO: frequency proportional to control voltage. Divider closes loop.',
+     dos:['Know function of each block verbally — not transistor level','Understand lock condition: feedback freq = reference freq'],
+     donts:['Need transistor-level PLL design for digital roles'],
+     tests:['Explain lock acquisition in PLL. What does PFD detect?','What happens if loop filter bandwidth is too wide? Too narrow?'],
+     resources:[
+       {type:'video',name:'Razavi — PLL Series',desc:'Phase-Locked Loops on Razavi YouTube channel',url:'https://www.youtube.com/c/behzadrazavi'},
+     ]},
+    {id:'rev5',nm:'Phase 1 full revision + mock test',xp:30,tags:['analog','digital'],
+     detail:'Full Phase 1 mock: 20 questions covering all 5 weeks. Score ≥16/20 before proceeding to Phase 2. Revisit any topic below 80% score.',
+     dos:['Take mock closed book — no notes, no internet','Record time taken — target 45 minutes for 20 questions'],
+     donts:['Skip the mock and just move to Phase 2','Mark topics done without actually testing yourself'],
+     tests:['Complete mock: 5Qs circuits + 5Qs MOSFET + 5Qs CMOS + 3Qs analog + 2Qs memory. Pass: 16/20'],
+     resources:[
+       {type:'web',name:'VLSI Universe',desc:'vlsiuniverse.com — circuits and device practice questions',url:'https://vlsiuniverse.com'},
+       {type:'web',name:'Electronics Tutorials',desc:'electronics-tutorials.ws — worked examples for all topics',url:'https://www.electronics-tutorials.ws'},
+     ]},
+  ],
+  6:[
+    {id:'sv1',nm:'SV data types + always blocks + operators',xp:50,tags:['digital','coding'],
+     detail:'logic vs reg vs wire. always_ff, always_comb, always_latch — use right one. Blocking (=) vs non-blocking (<=). Rule: <= in always_ff, = in always_comb.',
+     dos:['Use always_ff and always_comb — never plain always','Simulate every design — do not only compile'],
+     donts:['Use plain always blocks — SV style is always_ff/always_comb','Assume code is correct if it compiles without errors'],
+     tests:['Write D-FF with async reset in SV. Simulate and check waveform.','What does this code synthesize to: always @(posedge clk) if(!sel) out <= a;'],
+     resources:[
+       {type:'book',name:'Spear & Tumbush',desc:'SystemVerilog for Verification Ch 1-4 — best SV book',url:'https://www.amazon.in/SystemVerilog-Verification-Learning-Testbench-Language/dp/0387765298'},
+       {type:'web',name:'ChipVerify',desc:'chipverify.com/systemverilog — best free SV tutorial site',url:'https://www.chipverify.com/systemverilog/systemverilog-tutorial'},
+       {type:'tool',name:'EDAPlayground',desc:'Free browser SV simulator — use Riviera-PRO',url:'https://www.edaplayground.com'},
+       {type:'web',name:'Verilog Pro',desc:'verilogpro.com — focused articles on SV coding best practices',url:'https://www.verilogpro.com'},
+     ]},
+    {id:'fsm1',nm:'3 FSMs coded: sequence detector, traffic, vending',xp:60,tags:['digital','coding'],
+     detail:'Code all 3 on EDAPlayground. Simulate each. FSM1: 101 sequence detector. FSM2: traffic light with timing. FSM3: vending machine (5/10/25 cent coins).',
+     dos:['Code and simulate all 3 — do not just design on paper','Use one-hot encoding for first FSM, binary for second — compare'],
+     donts:['Design FSM only on paper without coding it'],
+     tests:['Code sequence detector for 101 with overlapping. Simulate with 1011010 input.'],
+     resources:[
+       {type:'paper',name:'Cummings — Sunburst Design',desc:'Synthesizable FSM Design Techniques — free PDF essential reading',url:'http://www.sunburst-design.com/papers/CummingsSNUG2019EU_SV_FSMs.pdf'},
+       {type:'video',name:'NPTEL Hardware Verilog',desc:'IIT Kharagpur — FSM RTL coding lectures',url:'https://nptel.ac.in/courses/108105053'},
+     ]},
+    {id:'rtlbug',nm:'Common RTL bugs — inferred latch, multi-driver',xp:40,tags:['digital','coding'],
+     detail:'Inferred latch: missing else in always_comb. Multiple drivers: two blocks drive same signal. Async reset priority. Integer overflow. X-propagation from uninitialized registers.',
+     dos:['Intentionally introduce bugs and observe simulation behavior','Learn to read synthesis warnings — latches appear as warnings'],
+     donts:['Ignore synthesis warnings — every warning is a potential bug'],
+     tests:['Find the bug: always_comb if(sel) out=a; — what synthesizes?','What happens if two always blocks both drive signal out?'],
+     resources:[
+       {type:'web',name:'Verilog Pro',desc:'Common RTL bugs and fixes — detailed articles',url:'https://www.verilogpro.com/verilog-guidelines/'},
+     ]},
+    {id:'basics',nm:'Adder / MUX / decoder / encoder coded',xp:50,tags:['digital','coding'],
+     detail:'Code all: 8-bit adder, 4:1 MUX, 3:8 decoder, 8:3 priority encoder. Simulate each. Not just combinational — also understand how they synthesize.',
+     dos:['Write testbench for every design — do not just compile','Check synthesis output in Yosys — what gates does your code become'],
+     donts:['Copy code from internet — write every design yourself'],
+     tests:['Code 8-bit adder. Write TB. What is worst-case delay path?'],
+     resources:[
+       {type:'tool',name:'EDAPlayground',desc:'Simulate all basic designs here',url:'https://www.edaplayground.com'},
+       {type:'tool',name:'Yosys',desc:'Free synthesis — see what gates your RTL becomes',url:'https://github.com/YosysHQ/yosys'},
+     ]},
+  ],
+  7:[
+    {id:'adders',nm:'Adder architectures: RCA, CLA, CSA',xp:50,tags:['digital','coding'],
+     detail:'RCA: simple, O(n) delay. CLA: generate/propagate concept, O(log n) delay — code it. CSA: for multiplier trees, 3 operands to 2. Interview: compare RCA vs CLA for 32-bit.',
+     dos:['Code 8-bit CLA — understand generate/propagate logic','Know speed-area tradeoff for each: RCA=small, CLA=fast'],
+     donts:['Use + operator in RTL without knowing what it synthesizes to'],
+     tests:['For 32-bit adder: compare RCA delay (32 gate delays) vs CLA (log2 32=5 levels). Which for 500MHz? Which for 10k gates budget?'],
+     resources:[
+       {type:'book',name:'Weste & Harris',desc:'CMOS VLSI Design Ch 11 — adder implementations',url:'https://www.amazon.in/CMOS-VLSI-Design-Systems-Perspective/dp/0321547748'},
+     ]},
+    {id:'fifo',nm:'Sync + async FIFO coded (resume project)',xp:70,tags:['digital','coding'],
+     detail:'Sync FIFO: circular buffer, write/read pointers, full=(wr+1==rd), empty=(wr==rd). Async FIFO: Gray code pointers, two-FF synchronizer, full/empty in respective domains. Most important standard design problem.',
+     dos:['Code async FIFO completely — full/empty flags must be correct','Add to GitHub — this is your #1 resume project'],
+     donts:['Code only sync FIFO — async is the harder interview question'],
+     tests:['Code async FIFO. Back-to-back writes then reads. No data corruption. Gray code pointers correct.'],
+     resources:[
+       {type:'paper',name:'Cummings — Async FIFO',desc:'The definitive async FIFO paper — read before coding',url:'http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf'},
+       {type:'tool',name:'EDAPlayground',desc:'Simulate FIFO — save link for resume',url:'https://www.edaplayground.com'},
+     ]},
+    {id:'arb',nm:'Fixed priority + round-robin arbiter',xp:60,tags:['digital','coding'],
+     detail:'Fixed priority: highest-priority requester always wins — causes starvation. Round-robin: rotating priority — prevents starvation. Code both. Weighted round-robin: concept level.',
+     dos:['Code round-robin with rotating mask — common implementation','Verify no starvation: all requesters eventually win'],
+     donts:['Use fixed priority for fair sharing — starvation issue'],
+     tests:['Code 4-requester round-robin arbiter. Verify: with 4 simultaneous requests, all 4 win in sequence.'],
+     resources:[
+       {type:'web',name:'Sunburst Design Papers',desc:'sunburst-design.com/papers — arbiter design papers free',url:'http://www.sunburst-design.com/papers/'},
+     ]},
+    {id:'pl5',nm:'5-stage pipeline RTL + hazard handling',xp:50,tags:['digital','coding'],
+     detail:'Pipeline registers between stages. Stall logic: freeze PC and IF/ID when hazard detected. Forward: MUX at EX stage to select forwarded data. Flush on branch misprediction.',
+     dos:['Understand stall and flush as separate mechanisms','Connect to pipelining theory from Week 4 parallel track'],
+     donts:['Only learn pipelining conceptually — code the stall/flush logic'],
+     tests:['Code 2-stage pipeline with stall for RAW hazard. Simulate RAW scenario.'],
+     resources:[
+       {type:'book',name:'Patterson & Hennessy',desc:'Computer Organization and Design — pipelining implementation',url:'https://www.amazon.in/Computer-Organization-Design-RISC-V-Architecture/dp/0128122757'},
+     ]},
+  ],
+  8:[
+    {id:'sva',nm:'SVA: sequences + properties + cover',xp:50,tags:['digital','coding'],
+     detail:'Immediate assertions: assert(condition). Concurrent: checked at clock edges. ##N delay N cycles. [*N] repeat. |-> non-overlapping implication. assume/assert/cover.',
+     dos:['Write SVA for: FIFO no overflow, valid-ready handshake, reset behavior','Test SVA by intentionally violating assertions in simulation'],
+     donts:['Skip SVA — it is the basis of formal verification'],
+     tests:['Write assertion: if valid goes high, it stays high until ready goes high.','Write coverage for: FIFO tested with both full and empty conditions.'],
+     resources:[
+       {type:'book',name:'Spear & Tumbush',desc:'SystemVerilog for Verification Ch 5-6 — assertions chapter',url:'https://www.amazon.in/SystemVerilog-Verification-Learning-Testbench-Language/dp/0387765298'},
+       {type:'web',name:'Doulos SVA',desc:'doulos.com/knowhow/systemverilog — excellent SVA tutorials free',url:'https://www.doulos.com/knowhow/systemverilog/'},
+     ]},
+    {id:'uvm1',nm:'UVM architecture: agent, driver, monitor',xp:60,tags:['digital','coding'],
+     detail:'uvm_component hierarchy: test→env→agent→driver/monitor/sequencer. Phase mechanism: build_phase, connect_phase, run_phase — order matters. TLM connections: sequencer-driver handshake.',
+     dos:['Build one complete UVM TB from scratch — do not copy','Understand phase order: build before connect before run'],
+     donts:['Jump to UVM without understanding basic SV testbench first'],
+     tests:['Draw UVM component hierarchy. Label all connections. Explain sequencer-driver handshake.'],
+     resources:[
+       {type:'web',name:'UVM Cookbook',desc:'verificationacademy.com/uvm-ovm — Mentor free resource, best UVM reference',url:'https://verificationacademy.com/topics/uvm'},
+       {type:'web',name:'ChipVerify UVM',desc:'chipverify.com/uvm — step-by-step with code examples',url:'https://www.chipverify.com/uvm/uvm-tutorial'},
+       {type:'tool',name:'EDAPlayground',desc:'Use Riviera-PRO engine — supports full UVM',url:'https://www.edaplayground.com'},
+     ]},
+    {id:'uvm2',nm:'UVM scoreboard + functional coverage',xp:60,tags:['digital','coding'],
+     detail:'Scoreboard: compare DUT output to reference model. covergroup/coverpoint/bins — define coverage space. cross coverage. Coverage closure iteration.',
+     dos:['Build scoreboard for your FIFO UVM TB','Write covergroup that catches all corner cases: full, empty, back-to-back'],
+     donts:['Only use code coverage — functional coverage is different and required'],
+     tests:['Add scoreboard and covergroup to your FIFO UVM TB. Reach 100% functional coverage.'],
+     resources:[
+       {type:'book',name:'Bergeron',desc:'Writing Testbenches Using SystemVerilog — functional verification methodology',url:'https://www.amazon.in/Writing-Testbenches-using-SystemVerilog-Bergeron/dp/0387292322'},
+     ]},
+    {id:'crt',nm:'Constrained random + coverage-driven verification',xp:50,tags:['digital','coding'],
+     detail:'class with rand fields + constraints. constraint blocks: ranges, relations, implication. randomize() call. Coverage-driven: run until all coverpoints hit.',
+     dos:['Write constraints that generate interesting corner cases','Connect random stimulus to scoreboard — end-to-end verification'],
+     donts:['Use only directed tests — random finds bugs directed tests miss'],
+     tests:['Write constrained random class for FIFO transactions. Constraint: depth between 1 and MAX_DEPTH.'],
+     resources:[
+       {type:'web',name:'ChipVerify',desc:'Constrained random verification tutorial with examples',url:'https://www.chipverify.com/systemverilog/sv-random-stability'},
+     ]},
+  ],
+  9:[
+    {id:'yosys',nm:'Yosys synthesis + read synthesis reports',xp:50,tags:['digital','coding'],
+     detail:'Run synthesis on your RTL designs. Read area report: total cells, critical path. What synthesizes to what: always_ff→DFF, always_comb→combinational, case→MUX tree.',
+     dos:['Actually run Yosys on your FIFO and FSM designs','Read synthesis reports — find critical path and area'],
+     donts:['Only read about synthesis without running it'],
+     tests:['Synthesize your 8-bit CLA adder. What is the critical path? How many gates?'],
+     resources:[
+       {type:'tool',name:'Yosys',desc:'Free open-source synthesis — github.com/YosysHQ/yosys',url:'https://github.com/YosysHQ/yosys'},
+       {type:'web',name:'Yosys Manual',desc:'yosyshq.readthedocs.io — synthesis flow documentation',url:'https://yosyshq.readthedocs.io'},
+     ]},
+    {id:'sdc',nm:'SDC constraints — write from scratch',xp:60,tags:['digital'],
+     detail:'create_clock: period and waveform. set_input_delay / set_output_delay relative to clock. set_false_path for CDC paths. set_multicycle_path. Write complete SDC for your FIFO.',
+     dos:['Write SDC for your FIFO — every clock and port constrained','Understand what each constraint does to timing analysis'],
+     donts:['Learn SDC commands without understanding their effect on timing'],
+     tests:['Write SDC: 100MHz clock, input ports with 2ns delay, output with 1.5ns delay, multicycle path on status port.'],
+     resources:[
+       {type:'web',name:'Synopsys SDC Guide',desc:'SDC format reference — public documentation',url:'https://www.synopsys.com/glossary/what-is-synopsys-design-constraints.html'},
+       {type:'web',name:'VLSI Universe SDC',desc:'vlsiuniverse.com — SDC tutorial with examples',url:'https://vlsiuniverse.com'},
+     ]},
+    {id:'fv',nm:'Formal verification: SymbiYosys',xp:40,tags:['digital','coding'],
+     detail:'Property checking: prove assertions hold for ALL inputs. BMC: bounded model checking up to N cycles. Run SymbiYosys on your FSM designs.',
+     dos:['Run SymbiYosys on at least one FSM design','Understand difference: simulation tests some inputs, formal tests all'],
+     donts:['Think simulation is equivalent to formal — it is not'],
+     tests:['Run formal proof on your 101 sequence detector. Prove: output only goes high on correct sequence.'],
+     resources:[
+       {type:'tool',name:'SymbiYosys',desc:'Free formal tool — github.com/YosysHQ/sby',url:'https://github.com/YosysHQ/sby'},
+       {type:'video',name:'Clifford Wolf',desc:'Formal verification with SymbiYosys — author tutorial on YouTube',url:'https://www.youtube.com/watch?v=INpFjqKmOyE'},
+     ]},
+    {id:'eqchk',nm:'Equivalence checking concept',xp:30,tags:['digital'],
+     detail:'RTL vs netlist equivalence after synthesis. Ensures synthesis preserved design intent. Used in every tapeout. Concept: combinational and sequential equivalence.',
+     dos:['Understand why equivalence checking is needed — synthesis can have bugs too'],
+     donts:['Need to run commercial EC tools — conceptual understanding is enough'],
+     tests:['Why might RTL and synthesized netlist be non-equivalent? Give one example scenario.'],
+     resources:[
+       {type:'web',name:'Synopsys Formality',desc:'Equivalence checking concept documentation',url:'https://www.synopsys.com/implementation-and-signoff/signoff/formality.html'},
+     ]},
+  ],
+  10:[
+    {id:'fp',nm:'Floorplan + power planning + macro placement',xp:60,tags:['pd'],
+     detail:'Utilization 60-70% for routable design. Macro placement: SRAM and IPs placed first. Power ring + straps on upper metals. IO pad ring. Bad floorplan = timing closure nightmare.',
+     dos:['Run OpenROAD floorplan on a simple design — see actual output','Understand why utilization >80% causes routing congestion'],
+     donts:['Think floorplan is just picking die size — power planning is equally critical'],
+     tests:['A design has 10000 cells. PDK site width 0.2μm, height 1.8μm. 70% utilization. What die area needed?'],
+     resources:[
+       {type:'tool',name:'OpenROAD',desc:'Free full PD flow — openroad.readthedocs.io',url:'https://openroad.readthedocs.io'},
+       {type:'tool',name:'OpenLane',desc:'Docker wrapper for OpenROAD — easiest full flow setup',url:'https://github.com/The-OpenROAD-Project/OpenLane'},
+       {type:'tool',name:'Sky130 PDK',desc:'Free 130nm open-source PDK for hands-on practice',url:'https://github.com/google/skywater-pdk'},
+       {type:'video',name:'efabless OpenLane',desc:'End-to-end PD with free tools tutorial',url:'https://www.youtube.com/watch?v=d0hPdkYg5QI'},
+     ]},
+    {id:'place',nm:'Placement: legalization + timing-driven',xp:50,tags:['pd'],
+     detail:'Global: rough placement minimizing wirelength. Legalization: align cells to rows, no overlaps. Timing-driven: place critical path cells close together. Congestion-driven: spread to avoid routing hotspots.',
+     dos:['Run OpenROAD placement on your design','Understand timing-driven vs congestion-driven placement tradeoff'],
+     donts:['Think placement is just automatic — understand the objectives'],
+     tests:['What is legalization? Why is it required after global placement?','When would you choose congestion-driven over timing-driven placement?'],
+     resources:[
+       {type:'book',name:'Sherwani',desc:'Algorithms for VLSI Physical Design Automation — deep PD theory',url:'https://www.amazon.in/Algorithms-VLSI-Physical-Design-Automation/dp/0792380792'},
+     ]},
+    {id:'cts',nm:'CTS: H-tree + skew + useful skew',xp:60,tags:['pd'],
+     detail:'Goal: low skew, low latency, low power. H-tree: geometric symmetry, matched delay. Fishbone: asymmetric, lower power. Useful skew: intentionally skew to borrow time between stages.',
+     dos:['Understand useful skew concept — it is an advanced interview topic','Know CTS quality metrics: skew, insertion delay, power'],
+     donts:['Think CTS is fully automatic — engineers manually constrain clock tree targets'],
+     tests:['What is clock skew? How does negative skew help setup timing? How does it hurt hold?'],
+     resources:[
+       {type:'video',name:'NPTEL VLSI Physical Design',desc:'IIT lectures covering CTS in detail',url:'https://nptel.ac.in/courses/108106092'},
+     ]},
+    {id:'route',nm:'Routing: global + detailed + DRC types',xp:50,tags:['pd'],
+     detail:'Global: assign nets to routing regions, track reservation. Detailed: exact paths on metal layers. Antenna effect: charge buildup during etch — fix with diodes or jumpers. Crosstalk: shielding fixes.',
+     dos:['Know antenna effect mechanism and fix options','Understand crosstalk: aggressor/victim terminology'],
+     donts:['Think routing is just connecting wires — DRC rules are critical constraints'],
+     tests:['What is antenna effect in routing? Two fix methods?','Crosstalk causes timing violation on victim net. Three fix options?'],
+     resources:[
+       {type:'tool',name:'OpenROAD Router',desc:'TritonRoute inside OpenROAD — run on your design',url:'https://openroad.readthedocs.io'},
+     ]},
+  ],
+  11:[
+    {id:'setup',nm:'Setup constraint — full derivation',xp:70,tags:['pd','digital'],
+     detail:'Launch FF → combinational → capture FF. Tclock > tcq_launch + tlogic + tsu_capture – tskew. Setup slack = required – actual. Positive = passing. #1 STA interview topic.',
+     dos:['Derive setup equation from timing diagram — not from memory','Define every term: tcq, tlogic, tsu, tskew, slack'],
+     donts:['Memorize the formula without understanding each term physically'],
+     tests:['Derive setup constraint. Calculate slack: Tclk=2ns, tcq=0.3ns, tlogic=1.2ns, tsu=0.1ns, tskew=-0.1ns.','What does negative setup slack mean? How to fix?'],
+     resources:[
+       {type:'book',name:'Sapatnekar',desc:'Static Timing Analysis for Nanometer Designs — definitive STA textbook',url:'https://www.amazon.in/Static-Timing-Analysis-Nanometer-Designs/dp/0387958398'},
+       {type:'web',name:'VLSI Universe STA',desc:'vlsiuniverse.com — practical STA explanations with examples',url:'https://vlsiuniverse.com'},
+       {type:'video',name:'NPTEL VLSI Timing',desc:'IIT Madras — timing analysis lectures covering setup/hold',url:'https://nptel.ac.in/courses/108106092'},
+     ]},
+    {id:'hold',nm:'Hold constraint — full derivation',xp:70,tags:['pd','digital'],
+     detail:'tcq_launch + tlogic > th_capture + tskew. Hold slack = actual – required. Hold failure: data changes too soon after clock edge. Fix: add delay buffers, never fix hold with upsizing.',
+     dos:['Derive hold from timing diagram — understand it is minimum path problem','Remember: setup is MAX path, hold is MIN path'],
+     donts:['Confuse hold fix with setup fix — they are different: hold needs delay added','Fix hold violation by adding buffers on setup-critical paths'],
+     tests:['Derive hold constraint. Calculate: tcq=0.3ns, tlogic=0.1ns, th=0.15ns, tskew=0.05ns.','Setup fails at SS corner. Hold fails at FF corner. Why?'],
+     resources:[
+       {type:'web',name:'Timing Analysis Org',desc:'Clint Cole articles — CPPR, corner analysis, practitioner-written',url:'https://timinganalysis.org'},
+       {type:'web',name:'SemiWiki STA',desc:'semiwiki.com — STA articles from industry experts',url:'https://semiwiki.com/tag/static-timing-analysis/'},
+     ]},
+    {id:'mcmm',nm:'MCMM: PVT corners + SS/FF/TT analysis',xp:60,tags:['pd'],
+     detail:'SS corner: slow NMOS, slow PMOS, low V, high T — worst for setup. FF corner: fast-fast, high V, low T — worst for hold. TT: typical. SF/FS: for special paths.',
+     dos:['Memorize: setup worst at SS, hold worst at FF — and understand why','Know what V, T, P each do to delay individually'],
+     donts:['Only know SS/FF names without understanding physical mechanism'],
+     tests:['Why does setup fail at SS? Why does hold fail at FF? Physical explanation.','What is MCMM? Why analyze multiple corners simultaneously?'],
+     resources:[
+       {type:'web',name:'Synopsys PrimeTime Docs',desc:'PVT corner explanation — public documentation',url:'https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html'},
+     ]},
+    {id:'cppr',nm:'CPPR + OCV derating + timing closure',xp:50,tags:['pd'],
+     detail:'CPPR: remove double-counting of common clock path RC. OCV: same cell in different location has different delay — apply derating factor. Timing closure: buffering, upsizing, retiming.',
+     dos:['Understand CPPR as a pessimism removal technique','Know at least 5 timing closure techniques: buffering, upsizing, restructuring, retiming, useful skew'],
+     donts:['Think timing closure is just adding buffers — it is an optimization loop'],
+     tests:['What is CPPR? What happens to slack if CPPR is not applied?','Name 3 techniques to fix -50ps setup violation. Which is fastest? Most area-efficient?'],
+     resources:[
+       {type:'book',name:'Sapatnekar',desc:'STA for Nanometer Designs — CPPR and OCV chapters',url:'https://www.amazon.in/Static-Timing-Analysis-Nanometer-Designs/dp/0387958398'},
+     ]},
+  ],
+  12:[
+    {id:'scan',nm:'Scan chain + ATPG + fault coverage',xp:60,tags:['pd','digital'],
+     detail:'Replace FFs with scan FFs. Scan enable: when SE=1, chain acts as shift register. ATPG generates patterns for stuck-at/transition faults. Target ≥95% fault coverage.',
+     dos:['Understand scan chain operation step by step: shift-in, capture, shift-out','Know stuck-at-0 and stuck-at-1 fault model thoroughly'],
+     donts:['Confuse scan shift mode with functional mode'],
+     tests:['Draw scan chain of 3 FFs. Explain: shift in pattern, apply clock, capture response, shift out.','What is fault coverage? If 950 of 1000 faults detected, what is coverage?'],
+     resources:[
+       {type:'book',name:'Bushnell & Agrawal',desc:'Essentials of Electronic Testing Ch 1-5 — standard DFT textbook',url:'https://www.amazon.in/Essentials-Electronic-Testing-Digital-Embedded/dp/0792370384'},
+       {type:'video',name:'NPTEL Testing VLSI',desc:'IIT Madras — DFT from foundational to advanced',url:'https://nptel.ac.in/courses/108106088'},
+     ]},
+    {id:'bist',nm:'BIST + JTAG / IEEE 1149.1',xp:50,tags:['pd'],
+     detail:'Logic BIST: LFSR generates patterns, MISR compresses responses. MBIST for SRAM arrays. JTAG: TAP controller — Test-Logic-Reset, Shift-DR, Capture-DR, Update-DR states.',
+     dos:['Draw TAP controller state machine — 16 states, know key ones','Understand LFSR as pattern generator'],
+     donts:['Need to implement full JTAG — know the state machine and signals'],
+     tests:['Draw JTAG TAP controller state diagram. List 5 key states.','What is MBIST? Why needed for SRAM arrays?'],
+     resources:[
+       {type:'web',name:'JTAG Explained',desc:'corelis.com/education/jtag-tutorial — clear JTAG tutorial',url:'https://www.corelis.com/education/tutorials/jtag-tutorial/'},
+     ]},
+    {id:'ir',nm:'IR drop + electromigration analysis',xp:50,tags:['pd','analog'],
+     detail:'Static IR: V=I×R from DC current. Dynamic IR: instantaneous droop during switching at clock edges. EM: metal thinning from current density. Fix: wider straps, more vias, decap cells.',
+     dos:['Connect IR drop to your analog current knowledge (KVL, Ohms law)','Understand decap cells: they supply instantaneous current during switching'],
+     donts:['Think IR drop only affects performance — it also affects functionality below Vmin'],
+     tests:['Power grid has 0.5Ω from VDD pad to cell. Cell draws 100mA. IR drop?','Two IR drop fix techniques that do not change functional logic?'],
+     resources:[
+       {type:'web',name:'Cadence IR Drop',desc:'cadence.com — IR drop analysis documentation',url:'https://www.cadence.com/en_US/home/tools/custom-ic-analog-rf-design/circuit-simulation.html'},
+     ]},
+    {id:'lvs',nm:'LVS / DRC signoff + parasitic extraction',xp:40,tags:['pd'],
+     detail:'DRC: verify layout follows foundry rules — spacing, width, overlap. LVS: verify layout matches netlist electrically. Parasitic extraction: R and C from layout for sign-off STA.',
+     dos:['Understand what LVS mismatch means: extra device, missing connection, wrong size','Know that sign-off STA uses extracted parasitics, not estimated'],
+     donts:['Think DRC is the same as LVS — they check completely different things'],
+     tests:['What does an LVS short error mean? How is it different from an open?','Why is sign-off STA with extracted parasitics more accurate than estimated?'],
+     resources:[
+       {type:'tool',name:'Magic VLSI',desc:'Free layout + DRC tool with Sky130 PDK',url:'http://opencircuitdesign.com/magic/'},
+       {type:'tool',name:'Netgen LVS',desc:'Free LVS tool for open-source flow',url:'http://opencircuitdesign.com/netgen/'},
+     ]},
+  ],
+  13:[
+    {id:'mock1',nm:'50 written interview questions practice',xp:60,tags:['digital','analog'],
+     detail:'Write answers — do not just think them. Cover all topics across 14 weeks. Use the prompt template from the doc to get 10 Qs per topic from Claude.',
+     dos:['Write full answers — verbalization finds gaps thinking does not','Score yourself — anything below 80% needs revisit'],
+     donts:['Only think through answers without writing them','Skip topics that feel strong — surprises happen in interviews'],
+     tests:['Complete 50Qs across circuits/RTL/UVM/PD/STA/DFT. Score at least 40/50.'],
+     resources:[
+       {type:'web',name:'VLSI Universe Q&A',desc:'vlsiuniverse.com — interview questions by topic',url:'https://vlsiuniverse.com'},
+       {type:'web',name:'ChipVerify Questions',desc:'SV and UVM interview questions with answers',url:'https://www.chipverify.com/interviews/system-verilog-interview-questions'},
+       {type:'web',name:'PrepInsta VLSI',desc:'prepinsta.com/qualcomm — company-specific question sets',url:'https://prepinsta.com/qualcomm/'},
+     ]},
+    {id:'rtlp',nm:'3 RTL problems/day timed — 15 min each',xp:60,tags:['digital','coding'],
+     detail:'Rotate through: UART TX/RX, SPI master, I2C master (block level), memory controller, pipelined multiplier, saturating adder, barrel shifter, CDC synchronizer.',
+     dos:['Time each problem strictly — 15 minutes max','Write testbench for every design — not just compile'],
+     donts:['Spend 30+ min on one problem during timed practice'],
+     tests:['Code UART TX (8N1 format) in 15 minutes. Simulate with 0xAB.'],
+     resources:[
+       {type:'tool',name:'EDAPlayground',desc:'Primary coding environment — has timers in interface',url:'https://www.edaplayground.com'},
+       {type:'web',name:'FPGA4Fun',desc:'fpga4fun.com — UART, SPI, I2C protocol RTL examples',url:'https://www.fpga4fun.com'},
+     ]},
+    {id:'verbal',nm:'Verbal mock — record and review',xp:50,tags:['digital','analog','pd'],
+     detail:'Explain 5 topics to camera daily — 2 minutes each. Review recording. Fix gaps. Most candidates can write answers but cannot explain verbally. This is where offers are won or lost.',
+     dos:['Actually record yourself — discomfort is the point','Topics to explain daily: inverter, STA, UVM arch, PD flow, one RTL design'],
+     donts:['Only practice written answers — verbal fluency is different skill'],
+     tests:['Record: explain setup time derivation in 2 minutes to camera. Watch back. Is it clear?'],
+     resources:[
+       {type:'web',name:'Glassdoor VLSI',desc:'glassdoor.com — interview experiences from Qualcomm, NVIDIA, Synopsys',url:'https://www.glassdoor.co.in/Interview/vlsi-design-engineer-interview-questions-SRCH_KO0,20.htm'},
+     ]},
+    {id:'oa',nm:'Online test practice (OA + AMCAT)',xp:40,tags:['digital'],
+     detail:'HackerRank VLSI challenges. TestDome digital logic section. AMCAT for TI/STMicro/NXP. Search "[Company] VLSI OA 2024" on LinkedIn for actual patterns.',
+     dos:['Practice aptitude + technical together — OA has both','Time yourself strictly — 60 min typical for OA'],
+     donts:['Skip aptitude practice — OA disqualifies on aptitude even with perfect technical'],
+     tests:['Complete one full mock OA: 30 min aptitude + 30 min technical. Both above 70%.'],
+     resources:[
+       {type:'web',name:'HackerRank',desc:'hackerrank.com/domains/circuits — digital design challenges',url:'https://www.hackerrank.com'},
+       {type:'web',name:'PrepInsta',desc:'Company-specific OA patterns and practice',url:'https://prepinsta.com'},
+       {type:'web',name:'IndiaBix',desc:'indiabix.com — digital electronics MCQs for OA prep',url:'https://www.indiabix.com/digital-electronics/questions-and-answers/'},
+     ]},
+  ],
+  14:[
+    {id:'resume',nm:'Resume — map every course to a skill',xp:40,tags:['digital'],
+     detail:'RTL Design & Verification → "RTL design in SystemVerilog with UVM testbenches". Memory Circuits → "SRAM architecture, SNM analysis". Embedded → "SoC awareness, embedded firmware".',
+     dos:['Quantify everything: "Designed 8-bit CLA adder with 40% less delay than RCA"','Mention tools: SV, UVM, Yosys, Ngspice, OpenROAD, Python'],
+     donts:['List course names without describing what you did in them','Use generic descriptions that every candidate uses'],
+     tests:['Read your resume. For every bullet point: can you talk about it for 2 minutes?'],
+     resources:[
+       {type:'web',name:'Overleaf Resume',desc:'overleaf.com — LaTeX resume templates, professional quality',url:'https://www.overleaf.com/gallery/tagged/cv'},
+     ]},
+    {id:'gh',nm:'GitHub portfolio — async FIFO + UVM live',xp:60,tags:['digital','coding'],
+     detail:'Repo 1: Async FIFO + UVM TB — README with block diagram, waveforms, coverage report. Repo 2: RTL collection — adders, FSMs, arbiters. Repo 3: OpenROAD run on simple design.',
+     dos:['Professional README: block diagram, how to simulate, results','Pinned repos on profile — first thing recruiters see'],
+     donts:['Push code without README — empty repos look worse than no repos','Use private repos for job search — make everything public'],
+     tests:['Share your GitHub link. Recruiter takes 30 seconds. Do they understand what you built?'],
+     resources:[
+       {type:'tool',name:'GitHub',desc:'github.com — free, unlimited public repos',url:'https://github.com'},
+       {type:'web',name:'Wavedrom',desc:'wavedrom.com — draw timing diagrams for README',url:'https://wavedrom.com'},
+     ]},
+    {id:'apps',nm:'10+ applications sent to target companies',xp:60,tags:['digital'],
+     detail:'Apply to all simultaneously. Qualcomm, NVIDIA, Synopsys, Cadence, ADI, Micron, MediaTek, Intel, TI, STMicro, NXP, Renesas, Samsung. Referrals give 3x shortlist rate.',
+     dos:['Message 5 alumni/connections per day on LinkedIn for referrals','Apply through company career portals directly — not just LinkedIn Easy Apply'],
+     donts:['Wait for one to reply before applying to others','Only use LinkedIn Easy Apply — direct portal is preferred'],
+     tests:['Applied to at least 10 companies. Messaged at least 15 alumni for referrals.'],
+     resources:[
+       {type:'web',name:'LinkedIn',desc:'linkedin.com — connect with alumni at target companies',url:'https://www.linkedin.com'},
+       {type:'web',name:'Qualcomm Careers',desc:'careers.qualcomm.com — India VLSI openings',url:'https://careers.qualcomm.com'},
+       {type:'web',name:'NVIDIA Careers',desc:'nvidia.com/en-in/about-nvidia/careers — hardware/VLSI roles',url:'https://www.nvidia.com/en-in/about-nvidia/careers/'},
+     ]},
+    {id:'li',nm:'LinkedIn optimized + outreach strategy',xp:40,tags:['digital'],
+     detail:'Headline: "VLSI Design Engineer | SystemVerilog | RTL | STA | B.Tech EE 2026". About: 3 sentences on who you are, what you build, what you target. Featured: GitHub link.',
+     dos:['Connect with hiring managers at target companies — not just recruiters','Post about your projects — visibility leads to inbound messages'],
+     donts:['Only apply through job postings — warm outreach is 5x more effective'],
+     tests:['Your LinkedIn profile viewed by recruiter for 15 seconds: do they know who you are and what you want?'],
+     resources:[
+       {type:'web',name:'LinkedIn',desc:'linkedin.com/in/ — optimize your profile today',url:'https://www.linkedin.com'},
+     ]},
+  ],
+};
+
+const BOSSES=[
+  {id:'b1',nm:'THE ANALOG PHANTOM',phase:1,xp:200,
+   desc:'20-question mock covering Phase 1: circuits, MOSFET I-V, CMOS inverter, analog topologies, memory. 45 minutes. Closed book.',
+   reqs:'Available from Week 1. Defeats gate to Phase 2.',
+   prereq:[],check:'Score this self-test (0-100). Need 80+ to defeat.'},
+  {id:'b2',nm:'THE RTL WRAITH',phase:2,xp:300,
+   desc:'3 timed RTL problems: FSM (15 min) + async FIFO (15 min) + arbiter (15 min). All must compile and simulate correctly on EDAPlayground.',
+   reqs:'Requires Phase 1 Boss defeated.',
+   prereq:['b1'],check:'Score your RTL round (0-100). All 3 working = 100.'},
+  {id:'b3',nm:'THE TIMING TITAN',phase:3,xp:400,
+   desc:'15-question PD + STA + DFT mock. Written + verbal (recorded). Setup/hold derivation + MCMM + CTS + scan chain. 40 minutes.',
+   reqs:'Requires Phase 2 Boss defeated.',
+   prereq:['b2'],check:'Score your PD/STA mock (0-100). Need 80+ to defeat.'},
+  {id:'b4',nm:'THE INTERVIEW OVERLORD',phase:4,xp:500,
+   desc:'90-minute final mock: 30 min circuits+analog written, 30 min RTL coding (EDAPlayground), 30 min PD+STA verbal (recorded). This is the final gate before applying.',
+   reqs:'Requires Phase 3 Boss defeated.',
+   prereq:['b3'],check:'Score your full mock (0-100). 80+ = ready to apply.'},
+];
+
+const PHASE_COLORS={1:'var(--green)',2:'var(--accent)',3:'var(--amber)',4:'var(--red)'};
+const PHASE_LABELS={1:'Phase 1: Circuits+Analog',2:'Phase 2: RTL+Verif',3:'Phase 3: PD+STA+DFT',4:'Phase 4: Blitz+Apply'};
+const PHASE_WEEKS={1:[1,2,3,4,5],2:[6,7,8,9],3:[10,11,12],4:[13,14]};
+const TOTAL_XP=4200;
+
+/* ═══════════════════════════════ STATE ═══════════════════════════════ */
+let S={xp:0,streak:0,bestStreak:0,lastCheckin:null,topics:{},bosses:{},log:[],
+       timer:{totalMin:0,sessions:[],todayMin:0,todaySessions:0,lastDay:null},
+       quiz:{total:0,correct:0,xp:0,byTopic:{}}};
+
+function save(){try{localStorage.setItem('vlsi_q4',JSON.stringify(S));}catch(e){}}
+function load(){try{const r=localStorage.getItem('vlsi_q4');if(r){const d=JSON.parse(r);S={...S,...d};}}catch(e){}}
+
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function nowStr(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+
+function getRank(xp){let r=RANKS[0];for(const rk of RANKS)if(xp>=rk.min)r=rk;return r;}
+function getNextRank(xp){for(const rk of RANKS)if(xp<rk.min)return rk;return null;}
+function topicsDone(){return Object.values(S.topics).filter(Boolean).length;}
+function bossXP(){return BOSSES.filter(b=>(S.bosses[b.id]||{}).defeated).reduce((a,b)=>a+b.xp,0);}
+function bossesDefeated(){return BOSSES.filter(b=>(S.bosses[b.id]||{}).defeated).length;}
+function weekDone(w){return(TOPICS[w]||[]).filter(t=>S.topics[t.id]).length;}
+function weekTotal(w){return(TOPICS[w]||[]).length;}
+function weekXP(w){return(TOPICS[w]||[]).filter(t=>S.topics[t.id]).reduce((a,t)=>a+t.xp,0);}
+function phaseProgress(p){const ws=PHASE_WEEKS[p]||[];const tot=ws.reduce((a,w)=>a+weekTotal(w),0);const done=ws.reduce((a,w)=>a+weekDone(w),0);return tot>0?done/tot:0;}
+function isSkillUnlocked(sk){return(TOPICS[sk.w]||[]).length>0&&(TOPICS[sk.w]||[]).every(t=>S.topics[t.id]);}
+function currentWeek(){const d=topicsDone();let cum=0;for(let w=1;w<=14;w++){cum+=(TOPICS[w]||[]).length;if(d<cum)return w;}return 14;}
+function quizAcc(){return S.quiz.total>0?Math.round(S.quiz.correct/S.quiz.total*100):0;}
+
+/* ═══════════════════════════════ RENDER ═══════════════════════════════ */
+function render(){
+  const xp=Math.round(S.xp||0);
+  const rank=getRank(xp);
+  const next=getNextRank(xp);
+  const done=topicsDone();const bd=bossesDefeated();
+  // nav
+  document.getElementById('nav-streak').textContent=S.streak||0;
+  document.getElementById('nav-xp').textContent=xp.toLocaleString();
+  // dashboard
+  document.getElementById('rank-ico').textContent=rank.ico;
+  document.getElementById('rank-title').textContent=rank.name;
+  document.getElementById('rank-next').textContent=next?(next.min-xp)+' XP to '+next.name:'MAX RANK ACHIEVED';
+  document.getElementById('s-xp').textContent=xp.toLocaleString();
+  document.getElementById('s-rank-level').textContent='Rank '+(RANKS.indexOf(rank)+1)+'/'+RANKS.length;
+  document.getElementById('s-topics').textContent=done+'/42';
+  document.getElementById('s-pct').textContent=Math.round(done/42*100)+'% complete';
+  document.getElementById('s-streak').textContent=S.streak||0;
+  document.getElementById('s-bosses').textContent=bd+'/4';
+  document.getElementById('s-quiz').textContent=quizAcc()+'%';
+  document.getElementById('s-quiz-count').textContent=(S.quiz.total||0)+' answered';
+  document.getElementById('xp-count').textContent=xp.toLocaleString()+' XP';
+  document.getElementById('xp-fill').style.width=Math.min(100,Math.round(xp/TOTAL_XP*100))+'%';
+  renderPhaseBars();
+  renderSkillTree();
+  renderHeatmap();
+  renderDashLog();
+  renderBossPage();
+  renderTimerStats();
+  renderQuizStats();
+  document.getElementById('b-defeated').textContent=bd+'/4';
+  document.getElementById('b-xp').textContent=bossXP().toLocaleString();
+}
+
+function renderPhaseBars(){
+  const el=document.getElementById('phase-bars');el.innerHTML='';
+  [1,2,3,4].forEach(p=>{
+    const pct=Math.round(phaseProgress(p)*100);const col=PHASE_COLORS[p];
+    const d=document.createElement('div');d.className='phase-bar-item';
+    d.innerHTML=`<div class="phase-bar-label" style="color:${col}">${PHASE_LABELS[p]}</div><div class="phase-bar-track"><div class="phase-bar-fill" style="width:${pct}%;background:${col}"></div></div><div class="phase-bar-pct" style="color:${col}">${pct}%</div>`;
+    el.appendChild(d);
+  });
+}
+
+function renderSkillTree(){
+  const phases={1:'skill-p1',2:'skill-p2',3:'skill-p3',4:'skill-p4'};
+  const tree=document.getElementById('skill-tree');
+  tree.innerHTML='<div class="skill-phases" id="skill-phases-inner"></div>';
+  const inner=document.getElementById('skill-phases-inner');
+  [1,2,3,4].forEach(p=>{
+    const row=document.createElement('div');row.className='skill-phase-row';
+    const label=document.createElement('div');label.className='skill-phase-label';
+    label.textContent='P'+p;label.style.color=PHASE_COLORS[p];
+    const nodesRow=document.createElement('div');nodesRow.className='skill-nodes-row';
+    SKILLS.filter(s=>s.p===p).forEach(sk=>{
+      const unlocked=isSkillUnlocked(sk);const isCur=sk.w===currentWeek();
+      const n=document.createElement('div');
+      n.className='skill-node'+(unlocked?' unlocked':isCur?' current':' locked');
+      n.title=unlocked?sk.nm+' — UNLOCKED':isCur?'In progress — Week '+sk.w:'Locked — complete Week '+(sk.w-1)+' first';
+      n.innerHTML=`<div class="skill-ico">${sk.ico}</div><div class="skill-nm">${sk.nm}</div><div class="skill-wkbadge">W${sk.w}</div>`;
+      if(unlocked||isCur)n.onclick=()=>{showPage('checklist');setTimeout(()=>selectWeek(sk.w),100);};
+      nodesRow.appendChild(n);
+    });
+    row.appendChild(label);row.appendChild(nodesRow);inner.appendChild(row);
+  });
+  const unlocked=SKILLS.filter(s=>isSkillUnlocked(s)).length;
+  document.getElementById('skills-count').textContent=unlocked+'/14 unlocked';
+}
+
+function renderHeatmap(){
+  const el=document.getElementById('heatmap');el.innerHTML='';
+  for(let w=1;w<=14;w++){
+    const total=weekTotal(w);const done=weekDone(w);
+    const pct=total>0?done/total:0;
+    const lv=pct===0?'h0':pct<0.5?'h1':pct<1?'h2':'h-done';
+    const cell=document.createElement('div');cell.className='hm-cell '+lv;
+    cell.title='W'+w+': '+done+'/'+total+' ('+Math.round(pct*100)+'%)';
+    cell.innerHTML=`<span class="hm-wk">W${w}</span>${done>0?'<span class="hm-pct">'+Math.round(pct*100)+'%</span>':''}`;
+    cell.onclick=()=>{showPage('checklist');setTimeout(()=>selectWeek(w),100);};
+    el.appendChild(cell);
+  }
+}
+
+function renderDashLog(){
+  const el=document.getElementById('dash-log');el.innerHTML='';
+  const log=(S.log||[]).slice(0,12);
+  if(!log.length){el.innerHTML='<div class="empty-state">No activity yet.</div>';return;}
+  log.forEach(item=>{
+    const d=document.createElement('div');d.className='log-row';
+    d.innerHTML=`<span class="log-t">${item.t}</span><span class="log-m ${item.cls||''}">${item.msg}</span>`;
+    el.appendChild(d);
+  });
+}
+
+/* ══ CHECKLIST ══ */
+let activeWeek=1;
+function initChecklist(){
+  const tabs=document.getElementById('week-tabs');tabs.innerHTML='';
+  for(let w=1;w<=14;w++){
+    const p=w<=5?1:w<=9?2:w<=12?3:4;const done=weekDone(w)===weekTotal(w)&&weekTotal(w)>0;
+    const tab=document.createElement('button');
+    tab.className='week-tab'+(done?' done-tab':'')+(w===activeWeek?' active':'');
+    tab.textContent='W'+w+' '+(done?'✓':'');tab.title='Phase '+p+' — '+weekDone(w)+'/'+weekTotal(w)+' done';
+    tab.onclick=()=>selectWeek(w);tabs.appendChild(tab);
+  }
+  renderTopicCards();
+}
+
+function selectWeek(w){
+  activeWeek=w;
+  document.querySelectorAll('.week-tab').forEach((t,i)=>{t.classList.toggle('active',i+1===w);});
+  renderTopicCards();
+}
+
+function renderTopicCards(){
+  const w=activeWeek;const topics=TOPICS[w]||[];
+  const el=document.getElementById('topic-cards');el.innerHTML='';
+  let earned=0;topics.forEach(t=>{if(S.topics[t.id])earned+=t.xp;});
+  document.getElementById('wk-xp-badge').textContent=earned+' / '+topics.reduce((a,t)=>a+t.xp,0)+' XP earned';
+  // progress bar
+  const pb=document.getElementById('week-progress-bar');
+  const pct=topics.length>0?Math.round(weekDone(w)/topics.length*100):0;
+  const col=w<=5?PHASE_COLORS[1]:w<=9?PHASE_COLORS[2]:w<=12?PHASE_COLORS[3]:PHASE_COLORS[4];
+  pb.innerHTML=`<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px"><span>Week ${w} progress</span><span style="color:${col}">${weekDone(w)}/${topics.length} done — ${pct}%</span></div><div style="background:var(--bg);border:1px solid var(--border);border-radius:3px;height:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${col};border-radius:2px;transition:width .5s"></div></div>`;
+  topics.forEach((t,idx)=>{
+    const done=!!S.topics[t.id];
+    const card=document.createElement('div');card.className='topic-card'+(done?' done-card':'');card.id='tc-'+t.id;
+    const tagsHtml=(t.tags||[]).map(tg=>`<span class="ttag ${tg}">${tg}</span>`).join('');
+    card.innerHTML=`
+      <div class="topic-header" onclick="toggleExpand('${t.id}')">
+        <div class="topic-chk ${done?'done':''}" onclick="event.stopPropagation();toggleTopic('${t.id}',${t.xp},${w})">${done?'✓':''}</div>
+        <div class="topic-name-wrap"><div class="topic-nm ${done?'done':''}">${t.nm}</div><div class="topic-tags">${tagsHtml}</div></div>
+        <div class="topic-xp ${done?'done':''}">+${t.xp} XP</div>
+        <button class="topic-expand-btn" id="exp-btn-${t.id}">▾</button>
+      </div>
+      <div class="topic-detail" id="td-${t.id}">
+        <div class="detail-section">
+          <div class="detail-head">// WHAT TO STUDY</div>
+          <div class="detail-text">${t.detail||''}</div>
+        </div>
+        ${t.dos&&t.donts?`
+        <div class="do-dont">
+          <div class="do-box"><div class="dd-head">✓ DO</div>${(t.dos||[]).map(d=>`<div class="dd-item">${d}</div>`).join('')}</div>
+          <div class="dont-box"><div class="dd-head">✗ DO NOT</div>${(t.donts||[]).map(d=>`<div class="dd-item">${d}</div>`).join('')}</div>
+        </div>`:''}
+        ${t.tests&&t.tests.length?`
+        <div class="self-test">
+          <div class="self-test-head">// SELF-TEST (closed book)</div>
+          ${t.tests.map((q,i)=>`<div class="test-q" data-n="${i+1}">${q}</div>`).join('')}
+        </div>`:''}
+        <div class="detail-section">
+          <div class="detail-head">// SOURCES — BEST FIRST</div>
+          <div class="resource-list">${(t.resources||[]).map(r=>`
+            <a class="resource-item" href="${r.url}" target="_blank" rel="noopener">
+              <span class="res-type ${r.type}">${r.type.toUpperCase()}</span>
+              <div class="res-info"><div class="res-name">${r.name}</div><div class="res-desc">${r.desc}</div><div class="res-link">${r.url}</div></div>
+            </a>`).join('')}</div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm primary" onclick="event.stopPropagation();generateQuizForTopic('${t.id}','${t.nm}')">⚡ Quiz this topic</button>
+          <button class="btn sm" onclick="event.stopPropagation();toggleTopic('${t.id}',${t.xp},${w})">${done?'Mark undone':'Mark done'}</button>
+        </div>
+      </div>`;
+    el.appendChild(card);
+  });
+}
+
+function toggleExpand(id){
+  const detail=document.getElementById('td-'+id);const btn=document.getElementById('exp-btn-'+id);
+  if(!detail)return;const open=detail.classList.contains('open');
+  detail.classList.toggle('open',!open);btn.classList.toggle('open',!open);
+}
+
+function toggleTopic(id,xp,week){
+  const was=!!S.topics[id];S.topics[id]=!was;
+  if(!was){S.xp=(S.xp||0)+xp;const nm=(TOPICS[week]||[]).find(t=>t.id===id)?.nm||id;addLog('✓ '+nm+' (+'+xp+' XP)','xp');toast('+'+xp+' XP — '+nm,'green');}
+  else{S.xp=Math.max(0,(S.xp||0)-xp);addLog('↩ undone: '+id,'');}
+  save();render();initChecklist();
+}
+
+/* ══ GRAPH ══ */
+const GRAPH_NODES=[
+  {id:'circuits',label:'Circuits\n& Networks',x:90,y:260,color:'#00cc6a',w:1,radius:32},
+  {id:'devices',label:'Semiconductor\nDevices',x:90,y:180,color:'#00cc6a',w:2,radius:32},
+  {id:'cmos',label:'CMOS\nInverter',x:220,y:220,color:'#00cc6a',w:3,radius:36},
+  {id:'analog',label:'Analog\nCircuits',x:220,y:140,color:'#00cc6a',w:4,radius:30},
+  {id:'memory',label:'Memory\nCircuits',x:220,y:300,color:'#00cc6a',w:5,radius:30},
+  {id:'sv-rtl',label:'SV RTL\nDesign',x:380,y:180,color:'#0099bb',w:6,radius:34},
+  {id:'datapath',label:'Datapath\nFIFO/Arb',x:380,y:280,color:'#0099bb',w:7,radius:34},
+  {id:'uvm',label:'UVM\nVerif',x:510,y:160,color:'#0099bb',w:8,radius:32},
+  {id:'synth',label:'Synthesis\nSDC',x:510,y:260,color:'#0099bb',w:9,radius:30},
+  {id:'pd',label:'Physical\nDesign',x:640,y:180,color:'#cc8800',w:10,radius:34},
+  {id:'sta',label:'Static\nTiming',x:640,y:280,color:'#cc8800',w:11,radius:34},
+  {id:'dft',label:'DFT\nScan',x:750,y:230,color:'#cc8800',w:12,radius:32},
+  {id:'interviews',label:'Interview\nBlitz',x:870,y:200,color:'#cc2244',w:13,radius:32},
+  {id:'apply',label:'Apply\n& Offer',x:870,y:290,color:'#cc2244',w:14,radius:28},
+];
+const GRAPH_EDGES=[
+  ['circuits','cmos'],['devices','cmos'],['devices','analog'],['circuits','analog'],
+  ['cmos','sv-rtl'],['cmos','memory'],['analog','memory'],
+  ['sv-rtl','datapath'],['sv-rtl','uvm'],['datapath','uvm'],
+  ['sv-rtl','synth'],['datapath','synth'],['uvm','pd'],['synth','pd'],['synth','sta'],
+  ['pd','sta'],['pd','dft'],['sta','dft'],
+  ['dft','interviews'],['sta','interviews'],['interviews','apply'],
+];
+let graphDrag={active:false,node:null,ox:0,oy:0};
+let graphOffset={x:0,y:0};let graphScale=1;let selectedNode=null;
+
+function initGraph(){
+  const canvas=document.getElementById('dep-canvas');
+  const container=canvas.parentElement;
+  canvas.width=container.offsetWidth||900;
+  canvas.height=520;
+  drawGraph();
+  canvas.addEventListener('mousedown',graphMouseDown);
+  canvas.addEventListener('mousemove',graphMouseMove);
+  canvas.addEventListener('mouseup',()=>graphDrag.active=false);
+  canvas.addEventListener('click',graphClick);
+}
+
+function drawGraph(){
+  const canvas=document.getElementById('dep-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');const W=canvas.width;const H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#060a0f';ctx.fillRect(0,0,W,H);
+  // edges
+  GRAPH_EDGES.forEach(([a,b])=>{
+    const na=GRAPH_NODES.find(n=>n.id===a);const nb=GRAPH_NODES.find(n=>n.id===b);if(!na||!nb)return;
+    const doneA=isSkillUnlocked(SKILLS.find(s=>s.id===a)||{w:99});
+    const doneB=isSkillUnlocked(SKILLS.find(s=>s.id===b)||{w:99});
+    ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);
+    ctx.strokeStyle=doneA&&doneB?'rgba(0,255,136,.4)':'rgba(0,212,255,.12)';
+    ctx.lineWidth=doneA&&doneB?2:1;ctx.stroke();
+  });
+  // nodes
+  GRAPH_NODES.forEach(node=>{
+    const skill=SKILLS.find(s=>s.id===node.id);
+    const unlocked=skill?isSkillUnlocked(skill):false;
+    const isCur=skill&&skill.w===currentWeek();
+    const isSelected=selectedNode===node.id;
+    const r=node.radius;
+    ctx.beginPath();ctx.arc(node.x,node.y,r,0,Math.PI*2);
+    ctx.fillStyle=unlocked?'rgba(0,204,106,.15)':isCur?'rgba(0,153,187,.15)':'rgba(20,31,42,.8)';
+    ctx.fill();
+    ctx.beginPath();ctx.arc(node.x,node.y,r,0,Math.PI*2);
+    ctx.strokeStyle=isSelected?'#fff':unlocked?'#00cc6a':isCur?'#0099bb':'#1c2d3e';
+    ctx.lineWidth=isSelected?2.5:unlocked?1.5:1;ctx.stroke();
+    // label
+    const lines=node.label.split('\n');
+    ctx.fillStyle=unlocked?'#00ff88':isCur?'#00d4ff':'#4a6070';
+    ctx.font=`${unlocked||isCur?'500 ':''}10px "Share Tech Mono"`;
+    ctx.textAlign='center';
+    lines.forEach((line,i)=>ctx.fillText(line,node.x,node.y+(i-lines.length/2+0.5)*13));
+    // week badge
+    ctx.fillStyle=unlocked?'#008844':isCur?'#006680':'#1c2d3e';
+    ctx.beginPath();ctx.arc(node.x+r-6,node.y-r+6,9,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=unlocked?'#00ff88':isCur?'#00d4ff':'#3d5570';
+    ctx.font='8px "Share Tech Mono"';ctx.textAlign='center';
+    ctx.fillText('W'+node.w,node.x+r-6,node.y-r+9);
+  });
+  document.getElementById('graph-info').textContent=selectedNode?'W'+(GRAPH_NODES.find(n=>n.id===selectedNode)||{w:'?'}).w+' — click to open checklist':'Click node to expand';
+}
+
+function graphHitNode(x,y){
+  return GRAPH_NODES.find(n=>Math.hypot(n.x-x,n.y-y)<n.radius+4);
+}
+function graphMouseDown(e){const r=e.target.getBoundingClientRect();const x=e.clientX-r.left;const y=e.clientY-r.top;const n=graphHitNode(x,y);if(n){graphDrag.active=true;graphDrag.node=n;graphDrag.ox=x-n.x;graphDrag.oy=y-n.y;}}
+function graphMouseMove(e){if(!graphDrag.active||!graphDrag.node)return;const r=e.target.getBoundingClientRect();graphDrag.node.x=e.clientX-r.left-graphDrag.ox;graphDrag.node.y=e.clientY-r.top-graphDrag.oy;drawGraph();}
+function graphClick(e){const r=e.target.getBoundingClientRect();const x=e.clientX-r.left;const y=e.clientY-r.top;const n=graphHitNode(x,y);
+  if(n){selectedNode=n.id;drawGraph();showGraphDetail(n);}
+  else{selectedNode=null;drawGraph();document.getElementById('graph-detail-panel').style.display='none';}
+}
+function showGraphDetail(node){
+  const panel=document.getElementById('graph-detail-panel');const body=document.getElementById('graph-detail-body');
+  const skill=SKILLS.find(s=>s.id===node.id);const unlocked=skill?isSkillUnlocked(skill):false;
+  const week=skill?skill.w:null;const topics=week?TOPICS[week]||[]:[];
+  panel.style.display='block';
+  document.getElementById('graph-detail-title').textContent='// '+node.label.replace('\n',' ').toUpperCase()+' — WEEK '+(week||'?');
+  body.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <span class="tag ${unlocked?'green':'gray'}">${unlocked?'UNLOCKED':'LOCKED'}</span>
+      <span class="tag blue">Week ${week||'?'}</span>
+      <span class="tag amber">${topics.reduce((a,t)=>a+t.xp,0)} XP available</span>
+      <span class="tag ${unlocked?'green':'gray'}">${weekDone(week||99)}/${weekTotal(week||99)} topics done</span>
+      <button class="btn sm primary" onclick="showPage('checklist');setTimeout(()=>selectWeek(${week}),100)">OPEN CHECKLIST ↗</button>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px">TOPICS IN THIS WEEK:</div>
+    ${topics.map(t=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:${S.topics[t.id]?'var(--green)':'var(--text3)'}">  ${S.topics[t.id]?'✓':'○'}</span><span style="color:${S.topics[t.id]?'var(--green2)':'var(--text)'}">${t.nm}</span><span style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:auto">+${t.xp}</span></div>`).join('')}
+  `;
+}
+function resetGraph(){GRAPH_NODES.forEach((n,i)=>{});drawGraph();}
+
+/* ══ TIMER ══ */
+let timerInterval=null;let timerRunning=false;let timerBreakMode=false;
+let timerSec=25*60;let timerTotalSec=25*60;
+
+function timerToggle(){
+  if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start-btn').textContent='▶ START';document.getElementById('timer-display').classList.remove('running');}
+  else{timerRunning=true;document.getElementById('timer-start-btn').textContent='⏸ PAUSE';document.getElementById('timer-display').classList.add('running');
+    timerInterval=setInterval(()=>{
+      timerSec--;
+      if(timerSec<=0){clearInterval(timerInterval);timerRunning=false;timerComplete();}
+      renderTimerDisplay();
+    },1000);
+  }
+}
+function timerReset(){clearInterval(timerInterval);timerRunning=false;timerBreakMode=false;
+  timerSec=parseInt(document.getElementById('focus-min').value||25)*60;timerTotalSec=timerSec;
+  document.getElementById('timer-start-btn').textContent='▶ START';
+  document.getElementById('timer-display').className='timer-display';document.getElementById('timer-mode-label').textContent='FOCUS SESSION';
+  renderTimerDisplay();
+}
+function timerBreak(){clearInterval(timerInterval);timerRunning=false;timerBreakMode=true;
+  timerSec=parseInt(document.getElementById('break-min').value||5)*60;timerTotalSec=timerSec;
+  document.getElementById('timer-display').className='timer-display break-mode';document.getElementById('timer-mode-label').textContent='BREAK TIME';
+  document.getElementById('timer-start-btn').textContent='▶ START';renderTimerDisplay();
+}
+function timerComplete(){
+  if(!timerBreakMode){
+    const min=parseInt(document.getElementById('focus-min').value||25);
+    S.timer=S.timer||{};S.timer.totalMin=(S.timer.totalMin||0)+min;
+    const today=todayStr();if(S.timer.lastDay!==today){S.timer.todayMin=0;S.timer.todaySessions=0;S.timer.lastDay=today;}
+    S.timer.todayMin=(S.timer.todayMin||0)+min;S.timer.todaySessions=(S.timer.todaySessions||0)+1;
+    S.xp=(S.xp||0)+Math.round(min/5)*5;
+    addLog('⏱ Focus session: '+min+' min (+'+Math.round(min/5)*5+' XP)','xp');
+    toast('Session complete! +'+Math.round(min/5)*5+' XP','green');
+    save();render();renderTimerStats();
+  }
+  document.getElementById('timer-display').className='timer-display';
+  document.getElementById('timer-mode-label').textContent=timerBreakMode?'BREAK DONE — BACK TO WORK':'SESSION COMPLETE';
+  timerBreakMode=false;timerSec=parseInt(document.getElementById('focus-min').value||25)*60;timerTotalSec=timerSec;
+  renderTimerDisplay();
+}
+function renderTimerDisplay(){
+  const m=Math.floor(timerSec/60);const s=timerSec%60;
+  document.getElementById('timer-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function renderTimerStats(){
+  const t=S.timer||{};const done=topicsDone();const totalMin=t.totalMin||0;
+  document.getElementById('timer-today').textContent=(t.todayMin||0)+' min';
+  document.getElementById('timer-sessions').textContent=(t.todaySessions||0);
+  document.getElementById('timer-total').textContent=Math.round(totalMin/60*10)/10+' hr';
+  document.getElementById('t-total-min').textContent=totalMin.toLocaleString();
+  document.getElementById('t-best-streak').textContent=S.bestStreak||S.streak||0;
+  document.getElementById('t-avg-day').textContent=totalMin>0?Math.round(totalMin/Math.max(1,S.streak||1)):0;
+  document.getElementById('t-tph').textContent=totalMin>0?Math.round(done/(totalMin/60)*10)/10:0;
+  // session log
+  const sl=document.getElementById('session-log');
+  sl.innerHTML=`<div style="font-family:var(--mono);font-size:11px;color:var(--text3)">Today: ${t.todaySessions||0} sessions · ${t.todayMin||0} min</div>`;
+}
+function logManualSession(){
+  const min=parseInt(document.getElementById('man-min').value)||60;
+  const topic=document.getElementById('man-topic').value||'General study';
+  const notes=document.getElementById('man-notes').value||'';
+  S.timer=S.timer||{};S.timer.totalMin=(S.timer.totalMin||0)+min;
+  const xpEarned=Math.round(min/5)*5;S.xp=(S.xp||0)+xpEarned;
+  addLog('⏱ '+topic+': '+min+' min, '+notes+' (+'+xpEarned+' XP)','xp');
+  toast('+'+xpEarned+' XP logged','green');save();render();renderTimerStats();
+}
+function initManualTopicSel(){
+  const sel=document.getElementById('man-topic');sel.innerHTML='';
+  ['General study','Circuits & Networks','MOSFET & Devices','CMOS & Logic','Analog Circuits','Memory','SV RTL','FIFO & Datapath','UVM','Synthesis & SDC','Physical Design','STA','DFT','Interview Prep'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
+}
+
+/* ══ BOSS ══ */
+function renderBossPage(){
+  const el=document.getElementById('boss-list');el.innerHTML='';
+  BOSSES.forEach(boss=>{
+    const bs=S.bosses[boss.id]||{hp:100,score:0,defeated:false};
+    const prereqMet=boss.prereq.every(p=>(S.bosses[p]||{}).defeated);
+    const locked=!prereqMet;
+    const pct=Math.max(0,100-(bs.score||0));
+    const hpClass=pct>60?'hp-red':pct>30?'hp-amber':'hp-green';
+    const arena=document.createElement('div');
+    arena.className='boss-arena phase-'+boss.phase+(locked?' locked':bs.defeated?' defeated':' active');
+    let scoreHtml='';
+    if(!locked&&!bs.defeated)scoreHtml=`
+      <div class="boss-actions">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">Enter test score:</span>
+        <input type="number" class="score-in" id="bs_${boss.id}" value="${bs.score||0}" min="0" max="100" onchange="updateBossScore('${boss.id}',this.value)">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">/100</span>
+        <button class="boss-atk ${(bs.score||0)>=80?'defeat':'fight'}" onclick="battleBoss('${boss.id}',${boss.xp})">${(bs.score||0)>=80?'⚡ DEFEAT':'NEED 80+'}</button>
+        <span class="boss-reward">+${boss.xp} XP on defeat</span>
+      </div>`;
+    arena.innerHTML=`
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px">
+        <div>
+          <div class="boss-name">${locked?'🔒 ':bs.defeated?'✓ ':'⚔️ '}${boss.nm}</div>
+          <div class="boss-desc">${boss.desc}</div>
+          <div class="boss-reqs">${boss.reqs}</div>
+        </div>
+        <span class="boss-tag ${locked?'locked':bs.defeated?'won':'ready'}">${locked?'LOCKED':bs.defeated?'DEFEATED':'+'+boss.xp+' XP'}</span>
+      </div>
+      ${!locked&&!bs.defeated?`<div class="hp-bar-wrap"><div class="hp-bar-fill ${hpClass}" style="width:${pct}%"></div></div><div class="boss-meta"><span>BOSS HP: ${pct}%</span><span>Score ${bs.score||0}/100</span></div>`:''}
+      ${bs.defeated?`<div style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:4px">✓ DEFEATED — +${boss.xp} XP earned — Phase ${boss.phase} cleared</div>`:''}
+      ${scoreHtml}`;
+    el.appendChild(arena);
+  });
+}
+function updateBossScore(id,val){
+  S.bosses[id]=S.bosses[id]||{hp:100,score:0,defeated:false};
+  S.bosses[id].score=parseInt(val)||0;S.bosses[id].hp=Math.max(0,100-S.bosses[id].score);
+  save();renderBossPage();render();
+}
+function battleBoss(id,xp){
+  S.bosses[id]=S.bosses[id]||{};const sc=S.bosses[id].score||0;
+  if(sc>=80){S.bosses[id].defeated=true;S.bosses[id].hp=0;S.xp=(S.xp||0)+xp;
+    const boss=BOSSES.find(b=>b.id===id);addLog('⚔️ BOSS DEFEATED: '+boss.nm+' (+'+xp+' XP)','boss');
+    toast('⚔️ BOSS DEFEATED! +'+xp+' XP','amber');save();render();}
+  else toast('Score 80+ to defeat the boss!');
+}
+
+/* ══ QUIZ ══ */
+let currentQuiz=[];let quizIdx=0;let quizAnswered=false;
+function initQuizSel(){
+  const sel=document.getElementById('quiz-topic-sel');sel.innerHTML='';
+  const topics=['MOSFET I-V Curves','CMOS Inverter & Noise Margin','KVL/KCL Network Analysis','Logical Effort & Gate Sizing','SRAM 6T Cell & SNM','Current Mirrors','Amplifier Topologies','SystemVerilog RTL','Async FIFO Design','UVM Architecture','Static Timing Analysis Setup','Static Timing Analysis Hold','MCMM & PVT Corners','Scan Chain & DFT','Physical Design Flow','Clock Tree Synthesis'];
+  topics.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
+}
+function generateQuizForTopic(id,nm){showPage('quiz');setTimeout(()=>{document.getElementById('quiz-topic-sel').value=nm.substring(0,40);generateQuiz();},200);}
+async function generateQuiz(){
+  const topic=document.getElementById('quiz-topic-sel').value;
+  const btn=document.getElementById('quiz-gen-btn');btn.disabled=true;btn.textContent='Generating…';
+  document.getElementById('quiz-area').innerHTML='<div class="quiz-loading">// QUERYING AI ENGINE...<br>Generating 5 questions on '+topic+'</div>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:`Generate exactly 5 multiple-choice quiz questions about "${topic}" for a VLSI/electrical engineering student. 
+Return ONLY a JSON array with no markdown, no backticks, no preamble. Format: 
+[{"q":"question","opts":["A) ...","B) ...","C) ...","D) ..."],"ans":0,"exp":"brief explanation"}]
+ans is the 0-based index of correct option. Make questions test deep understanding, not just definitions. Keep explanations under 2 sentences.`}]})});
+    const data=await res.json();
+    const text=data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    currentQuiz=JSON.parse(clean);quizIdx=0;renderQuizQuestion();
+  }catch(e){document.getElementById('quiz-area').innerHTML='<div class="empty-state" style="color:var(--red)">Failed to generate quiz. Check API key or network.</div>';}
+  btn.disabled=false;btn.textContent='⚡ GENERATE QUIZ';
+}
+function renderQuizQuestion(){
+  if(!currentQuiz.length)return;
+  const q=currentQuiz[quizIdx];quizAnswered=false;
+  const el=document.getElementById('quiz-area');
+  el.innerHTML=`
+    <div class="quiz-score">Question ${quizIdx+1} of ${currentQuiz.length} · Score: ${S.quiz.correct||0}/${S.quiz.total||0} (${quizAcc()}%)</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options" id="quiz-opts">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},${q.ans},'${(q.exp||'').replace(/'/g,"\\'")}',${quizIdx})">${o}</button>`).join('')}
+    </div>`;
+}
+function answerQuiz(chosen,correct,exp,idx){
+  if(quizAnswered)return;quizAnswered=true;
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{o.disabled=true;if(i===correct)o.classList.add(chosen===correct?'correct':'reveal');else if(i===chosen)o.classList.add('wrong');});
+  const isCorrect=chosen===correct;
+  if(isCorrect){S.quiz.correct=(S.quiz.correct||0)+1;S.quiz.xp=(S.quiz.xp||0)+10;S.xp=(S.xp||0)+10;addLog('✓ Quiz correct: +10 XP','quiz');toast('+10 XP — Correct!','green');}
+  else{addLog('✗ Quiz wrong: '+document.getElementById('quiz-area').querySelector('.quiz-question').textContent.substring(0,40),'quiz');}
+  S.quiz.total=(S.quiz.total||0)+1;save();renderQuizStats();
+  const area=document.getElementById('quiz-area');
+  if(exp)area.insertAdjacentHTML('beforeend',`<div class="quiz-explanation"><strong>${isCorrect?'✓ Correct!':'✗ Incorrect.'}</strong> ${exp}</div>`);
+  if(quizIdx<currentQuiz.length-1){area.insertAdjacentHTML('beforeend',`<div class="quiz-nav"><button class="btn primary" onclick="quizNext()">Next question →</button></div>`);}
+  else{area.insertAdjacentHTML('beforeend',`<div class="quiz-nav"><button class="quiz-btn" onclick="generateQuiz()">⚡ New Quiz</button></div>`);}
+}
+function quizNext(){quizIdx++;renderQuizQuestion();}
+function renderQuizStats(){
+  document.getElementById('q-total').textContent=S.quiz.total||0;
+  document.getElementById('q-correct').textContent=S.quiz.correct||0;
+  document.getElementById('q-acc').textContent=quizAcc()+'%';
+  document.getElementById('q-xp').textContent=(S.quiz.xp||0).toLocaleString();
+  document.getElementById('s-quiz').textContent=quizAcc()+'%';
+  document.getElementById('s-quiz-count').textContent=(S.quiz.total||0)+' answered';
+}
+
+/* ══ LOG ══ */
+function addLog(msg,cls){
+  S.log=S.log||[];S.log.unshift({msg,cls,t:nowStr()});if(S.log.length>100)S.log=S.log.slice(0,100);
+}
+function renderFullLog(){
+  const el=document.getElementById('full-log');el.innerHTML='';
+  const log=(S.log||[]);
+  if(!log.length){el.innerHTML='<div class="empty-state">No activity yet.</div>';return;}
+  log.forEach(item=>{const d=document.createElement('div');d.className='log-row';d.innerHTML=`<span class="log-t">${item.t}</span><span class="log-m ${item.cls||''}">${item.msg}</span>`;el.appendChild(d);});
+}
+
+/* ══ ACTIONS ══ */
+function checkIn(){
+  const today=todayStr();if(S.lastCheckin===today){toast('Already checked in today!');return;}
+  const yest=new Date();yest.setDate(yest.getDate()-1);const yKey=yest.toISOString().slice(0,10);
+  S.streak=S.lastCheckin===yKey?(S.streak||0)+1:1;
+  S.bestStreak=Math.max(S.bestStreak||0,S.streak);S.lastCheckin=today;
+  const bonus=Math.min(50,Math.round((S.streak||1)*5));S.xp=(S.xp||0)+bonus;
+  addLog('⚡ Check-in · Streak '+S.streak+' (+'+bonus+' XP)','streak');
+  toast('Streak '+S.streak+'! +'+bonus+' XP','amber');save();render();
+}
+function addManualXP(){const v=parseInt(document.getElementById('manual-xp-in').value)||50;S.xp=(S.xp||0)+v;addLog('+ Manual XP: +'+v,'xp');toast('+'+v+' XP','green');save();render();}
+function confirmReset(){if(confirm('Reset ALL progress? Cannot be undone.')){{S={xp:0,streak:0,bestStreak:0,lastCheckin:null,topics:{},bosses:{},log:[],timer:{totalMin:0,sessions:[],todayMin:0,todaySessions:0,lastDay:null},quiz:{total:0,correct:0,xp:0,byTopic:{}}};save();render();initChecklist();renderFullLog();toast('Progress reset.');}}
+}
+function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vlsi-quest-backup-'+todayStr()+'.json';a.click();}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{S=JSON.parse(ev.target.result);save();render();initChecklist();renderFullLog();toast('Progress imported!','green');}catch(err){toast('Invalid file');}};r.readAsText(f);}
+
+/* ══ NAV ══ */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>{if(t.textContent.toLowerCase().includes(id.substring(0,4)))t.classList.add('active');});
+  if(id==='graph'){setTimeout(()=>{initGraph();},50);}
+  if(id==='checklist')initChecklist();
+  if(id==='log')renderFullLog();
+}
+
+/* ══ BG CANVAS ══ */
+function initBgCanvas(){
+  const canvas=document.getElementById('bg-canvas');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const particles=Array.from({length:60},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,size:Math.random()*2+.5,alpha:Math.random()*.4+.1}));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`rgba(0,212,255,${p.alpha})`;ctx.fill();
+    });
+    particles.forEach((a,i)=>particles.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<100){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(0,212,255,${.06*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke();}}));
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+}
+
+/* ══ INIT ══ */
+load();initBgCanvas();initChecklist();initManualTopicSel();initQuizSel();render();
+</script>
+</body>
+</html>
